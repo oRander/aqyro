@@ -45,39 +45,43 @@ const snap = (h) => {
   return { uid: u.uid, handle: u.handle, name: u.name, avatarUrl: u.avatarUrl, accountType: u.accountType, category: u.category, verified: u.verified };
 };
 
-await user('bia_snipes', 'Bia Snipes', 'PLAYER', null, 'COMPETITIVE', true,
-  'Duelista main. Ascendente buscando dupla fixa pra subir pra Imortal. Mic sempre ligado.', ['valorant', 'apex']);
+await user('bia_fazenda', 'Bia', 'PLAYER', null, 'CASUAL', true,
+  'Jogo de fazenda é minha terapia. Comprei Ranch Simulator e ninguém do meu grupo tem, me chama!',
+  ['ranch-simulator', 'stardew-valley', 'farming-simulator-25']);
 await user('duducasual', 'Dudu', 'PLAYER', null, 'CASUAL', false,
-  'Jogo pra relaxar depois do trampo. Bora construir umas coisas no Minecraft?', ['minecraft', 'fortnite', 'rocket-league']);
-await user('mari_sup', 'Mari', 'PLAYER', null, 'BOTH', false,
-  'Suporte de coração. Adoro ensinar quem tá começando no LoL.', ['lol', 'wild-rift']);
+  'Jogo pra relaxar depois do trampo. Construção, sobrevivência e jangada.', ['raft', 'grounded', 'minecraft']);
+await user('mari_coop', 'Mari', 'PLAYER', null, 'BOTH', false,
+  'Adoro ensinar quem tá começando. Deep Rock é meu lugar feliz. Rock and Stone!', ['deep-rock-galactic', 'it-takes-two', 'overcooked-2']);
 await user('guiferraz', 'Gui Ferraz', 'PLAYER', null, 'COMPETITIVE', true,
-  'Jungle/mid. Procurando time pra campeonato amador.', ['lol', 'dota2', 'cs2']);
-await user('thai_rush', 'Thaís', 'PLAYER', null, 'BOTH', true,
-  'Entry fragger no CS, igl nas horas vagas. Sem tilt.', ['cs2', 'r6', 'valorant']);
-await user('lunavex', 'Luna Vex', 'INFLUENCER', 'STREAMER', 'COMPETITIVE', false,
-  'Streamer de Valorant. Live de seg a sex, 20h. Bora pro rank!', ['valorant', 'overwatch-2'], { twitch: 'lunavex', verified: true });
+  'Gosto de jogo difícil e longo. Procurando gente paciente pra Project Zomboid e Barotrauma.',
+  ['project-zomboid', 'barotrauma', 'dont-starve-together']);
+await user('thai_noturna', 'Thaís', 'PLAYER', null, 'BOTH', true,
+  'Terror coop depois da meia-noite. Grito muito, mas sou boa de equipe.', ['phasmophobia', 'lethal-company', 'sea-of-thieves']);
+await user('lunavex', 'Luna Vex', 'INFLUENCER', 'STREAMER', 'CASUAL', false,
+  'Live de jogo coop esquisito com os inscritos. Seg a sex, 21h.', ['lethal-company', 'phasmophobia', 'core-keeper'],
+  { twitch: 'lunavex', verified: true });
 await user('kaio_trem', 'Kaio "Trem" Ramos', 'INFLUENCER', 'PRO_PLAYER', 'COMPETITIVE', false,
-  'Rifler profissional. Dicas de mira e posicionamento toda semana.', ['cs2'], { verified: true });
+  'Speedrunner de Terraria e Satisfactory. Rotas e dicas toda semana.', ['terraria', 'satisfactory'], { verified: true });
 await user('nandaplays', 'Nanda Plays', 'INFLUENCER', 'CONTENT_CREATOR', 'CASUAL', false,
-  'Vídeo novo toda quinta: Free Fire, Roblox e desafios com os inscritos.', ['free-fire', 'roblox', 'minecraft'], { youtube: '@nandaplays' });
+  'Vídeo novo toda quinta: simuladores e comboios com os inscritos.', ['euro-truck-simulator-2', 'farming-simulator-25', 'ranch-simulator'],
+  { youtube: '@nandaplays' });
 await user('pixelnews', 'Pixel News', 'COMMERCIAL', 'NEWS', 'CASUAL', false,
-  'Notícias, patches e cenário competitivo. Tudo sobre games, sem enrolação.', ['valorant', 'cs2', 'lol', 'free-fire'],
+  'Notícias de indies, coop e simuladores. Os jogos que os portais grandes esquecem.', ['core-keeper', 'raft', 'valheim'],
   { website: 'https://example.com/pixelnews', verified: true });
-await user('skinvault', 'SkinVault', 'COMMERCIAL', 'SKIN_STORE', 'CASUAL', false,
-  'Loja de skins com entrega automática. Promoções toda sexta.', ['cs2', 'valorant'], { website: 'https://example.com/skinvault' });
+await user('cantinhoindie', 'Cantinho Indie', 'COMMERCIAL', 'STORE', 'CASUAL', false,
+  'Loja de chaves de jogos indie. Promoção de coop toda sexta.', ['stardew-valley', 'terraria'], { website: 'https://example.com/cantinho' });
 await user('arenabet', 'Arena Bet', 'COMMERCIAL', 'BETTING', 'CASUAL', false,
-  'Odds dos principais campeonatos. Proibido para menores de 18 anos. Jogue com responsabilidade.', ['cs2', 'lol', 'valorant'],
+  'Odds de torneios comunitários. Proibido para menores de 18 anos. Jogue com responsabilidade.', ['terraria'],
   { website: 'https://example.com/arenabet' });
 
 // quem segue quem
 const follows = {
-  bia_snipes: ['lunavex', 'thai_rush', 'pixelnews', 'kaio_trem'],
-  duducasual: ['nandaplays', 'mari_sup'],
-  mari_sup: ['guiferraz', 'duducasual', 'pixelnews'],
-  guiferraz: ['mari_sup', 'thai_rush', 'kaio_trem'],
-  thai_rush: ['kaio_trem', 'bia_snipes', 'skinvault'],
-  lunavex: ['bia_snipes', 'pixelnews'],
+  bia_fazenda: ['nandaplays', 'duducasual', 'pixelnews', 'thai_noturna'],
+  duducasual: ['nandaplays', 'mari_coop', 'bia_fazenda'],
+  mari_coop: ['guiferraz', 'duducasual', 'pixelnews'],
+  guiferraz: ['mari_coop', 'kaio_trem'],
+  thai_noturna: ['lunavex', 'bia_fazenda', 'cantinhoindie'],
+  lunavex: ['thai_noturna', 'pixelnews'],
 };
 for (const [from, list] of Object.entries(follows)) {
   for (const to of list) {
@@ -104,16 +108,16 @@ async function community(slug, name, gameSlug, kind, privacy, owner, description
   return communities[slug];
 }
 
-const valBr = await community('valorant-brasil', 'Valorant Brasil', 'valorant', 'GAME', 'PUBLIC', 'lunavex',
-  'Comunidade BR de Valorant: dicas, clipes, montagem de time e memes.', ['bia_snipes', 'thai_rush', 'pixelnews']);
-const csComp = await community('cs2-competitivo', 'CS2 Competitivo BR', 'cs2', 'GAME', 'PUBLIC', 'kaio_trem',
-  'Pra quem leva o CS a sério: táticas, utilitárias e scrims.', ['thai_rush', 'guiferraz', 'skinvault']);
-const mine = await community('construtores', 'Construtores de Minecraft', 'minecraft', 'GAME', 'PUBLIC', 'duducasual',
-  'Mostre suas construções e chame a galera pro servidor.', ['nandaplays']);
-const lolLearn = await community('aprendendo-lol', 'Aprendendo LoL', 'lol', 'GROUP', 'PUBLIC', 'mari_sup',
-  'Grupo para quem está começando. Pergunta sem medo, aqui ninguém xinga.', ['guiferraz', 'duducasual']);
-const squad = await community('squad-da-madrugada-x7k2pq9m', 'Squad da Madrugada', 'valorant', 'GROUP', 'PRIVATE', 'bia_snipes',
-  'Grupo fechado dos amigos. Ranked depois da meia-noite.', ['thai_rush', 'lunavex']);
+const fazenda = await community('fazendeiros-virtuais', 'Fazendeiros Virtuais', 'ranch-simulator', 'GAME', 'PUBLIC', 'bia_fazenda',
+  'Ranch Simulator, Stardew, Farming Sim: quem curte uma fazendinha, chega mais.', ['duducasual', 'nandaplays']);
+const terror = await community('terror-coop', 'Terror Coop de Madrugada', 'phasmophobia', 'GAME', 'PUBLIC', 'lunavex',
+  'Phasmophobia, Lethal Company e qualquer jogo que dê medo em grupo.', ['thai_noturna', 'bia_fazenda', 'pixelnews']);
+const drg = await community('deep-rock-br', 'Deep Rock Galactic BR', 'deep-rock-galactic', 'GAME', 'PUBLIC', 'mari_coop',
+  'Anões, cavernas e cerveja espacial. Iniciante é sempre bem-vindo.', ['guiferraz', 'thai_noturna', 'cantinhoindie']);
+const comboio = await community('comboio-br', 'Comboio BR', 'euro-truck-simulator-2', 'GAME', 'PUBLIC', 'nandaplays',
+  'Comboios de Euro Truck aos domingos. Respeita a faixa, motorista.', ['duducasual']);
+const squad = await community('squad-da-madrugada-x7k2pq9m', 'Squad da Madrugada', 'lethal-company', 'GROUP', 'PRIVATE', 'bia_fazenda',
+  'Grupo fechado dos amigos. Terror coop depois da meia-noite.', ['thai_noturna', 'lunavex']);
 
 // posts
 async function post(author, content, gameSlug, c, lfg = null) {
@@ -146,29 +150,32 @@ async function likes(p, handles) {
   await db.doc(`posts/${p.id}`).update({ likedBy: handles.map((h) => users[h].uid) });
 }
 
-const p1 = await post('pixelnews', 'Patch novo de Valorant: ajustes nos controladores e mudanças no mapa Bind. Resumo completo no nosso site.', 'valorant', null);
-await post('lunavex', 'Live hoje às 20h subindo ranqueada com inscritos! Quem quiser entrar na fila, comenta aqui.', 'valorant', valBr);
-const lfg1 = await post('bia_snipes', 'Procurando duo pra ranked agora, sou Ascendente 2. Preciso de alguém que jogue de iniciador ou controlador.', 'valorant', null, { slots: 1, mode: 'Ranqueada' });
-await post('duducasual', 'Terminei meu castelo medieval no survival depois de 3 semanas. Vale o print?', 'minecraft', mine);
-const p2 = await post('mari_sup', 'Dica pra quem tá começando de suporte: compre sentinela sempre que voltar pra base. Visão ganha jogo!', 'lol', lolLearn);
-await post('kaio_trem', 'Treino de mira de 15 min antes de jogar muda tudo. Deathmatch só de headshot e pronto.', 'cs2', csComp);
-await post('guiferraz', 'Time amador fechando line pro campeonato de dezembro. Falta um ADC e um suporte, de Ouro pra cima.', 'lol', null, { slots: 2, mode: 'Campeonato' });
-await post('skinvault', 'Sexta da skin: 20% de desconto em facas até domingo.', 'cs2', null);
-await post('arenabet', 'Final do campeonato nacional de CS2 no sábado. Proibido para menores de 18. Aposte com responsabilidade.', 'cs2', null);
-await post('thai_rush', 'Montando 5-stack pra Premier hoje à noite. Precisa ter mic e paciência.', 'cs2', csComp, { slots: 3, mode: 'Premier' });
-await post('nandaplays', 'Vídeo novo no canal: desafio de 24h no Roblox só com itens grátis!', 'roblox', null);
-await post('bia_snipes', 'Alguém mais tá achando o Sova muito forte nesse patch?', 'valorant', valBr);
-await post('thai_rush', 'Hoje tem treino 23h, não esqueçam.', 'valorant', squad);
-await post('duducasual', 'Dia de sofrer no Rocket League. Alguém pra jogar casual sem compromisso?', 'rocket-league', null);
+const p1 = await post('pixelnews', 'Lista da semana: 7 jogos coop baratinhos pra jogar em dupla sem precisar de reflexo nenhum. Link no perfil.', null, null);
+await post('lunavex', 'Live hoje 21h de Lethal Company com inscritos! Quem quiser entrar na nave, comenta aqui.', 'lethal-company', terror);
+await post('duducasual', 'Nossa jangada no Raft já tem 3 andares e uma horta. Alguém aí curte começar um save do zero?', 'raft', null);
+const p2 = await post('mari_coop', 'Dica pra quem tá começando em Deep Rock: joga de Scout e leva flare pra todo lado. O time inteiro agradece.', 'deep-rock-galactic', drg);
+await post('kaio_trem', 'Rota nova de speedrun de Terraria saindo do forno. Vídeo explicando cada passo no sábado.', 'terraria', null);
+const lfg2 = await post('mari_coop', 'Alguém pra jogar Deep Rock hoje? Missões tranquilas, eu ensino tudo. Não precisa saber nada.', 'deep-rock-galactic', null, { slots: 3, mode: 'Iniciantes bem-vindos' });
+await post('cantinhoindie', 'Sexta do coop: jogos de fazenda e sobrevivência com desconto até domingo.', null, null);
+await post('guiferraz', 'Dia 34 no Project Zomboid e ainda vivo. Procuro gente paciente pra um save longo, sem pressa nenhuma.', 'project-zomboid', null, { slots: 2, mode: 'PC · save longo' });
+await post('arenabet', 'Bolão do torneio comunitário de speedrun de Terraria. Proibido para menores de 18. Aposte com responsabilidade.', 'terraria', null);
+await post('thai_noturna', 'Grupo pra Phasmophobia de madrugada, só precisa ter mic e coragem (ou não).', 'phasmophobia', terror, { slots: 2, mode: 'PC · depois da 0h' });
+await post('nandaplays', 'Comboio de Euro Truck no domingo às 15h! Saída de Lisboa, chegada em Berlim. Bora?', 'euro-truck-simulator-2', comboio, { slots: 5, mode: 'Domingo · 15h' });
+await post('bia_fazenda', 'Como vocês organizam o rancho no começo? Sempre me perco com tanta cerca.', 'ranch-simulator', fazenda);
+await post('thai_noturna', 'Hoje meia-noite tem Lethal Company, não esquece o mic.', 'lethal-company', squad);
+await post('duducasual', 'Alguém joga Grounded? Comecei sozinho e a primeira aranha me traumatizou.', 'grounded', null);
+const lfg1 = await post('bia_fazenda', 'Comprei Ranch Simulator e ninguém do meu grupo tem. Alguém pra começar um rancho do zero comigo? Sou bem iniciante, joga quem quiser.', 'ranch-simulator', null, { slots: 1, mode: 'PC · à noite' });
 
-await reply(p1, 'bia_snipes', 'Finalmente mexeram na Bind!', 12);
-await reply(p1, 'thai_rush', 'Curti o nerf, tava muito forte.', 19);
-await reply(lfg1, 'thai_rush', 'Jogo de controladora, te chamo!', 8);
-await reply(p2, 'duducasual', 'Valeu pela dica, vou testar hoje.', 30);
+await reply(p1, 'duducasual', 'Salvou meu fim de semana, valeu!', 12);
+await reply(p1, 'mari_coop', 'Faltou Deep Rock nessa lista hein', 19);
+await reply(lfg1, 'nandaplays', 'Eu topo! Tenho o jogo parado na biblioteca faz meses.', 8);
+await reply(lfg1, 'duducasual', 'Nunca joguei, mas se tiver paciência comigo eu compro.', 25);
+await reply(p2, 'guiferraz', 'Anotado. Vou estrear hoje.', 30);
+await reply(lfg2, 'thai_noturna', 'Me chama! Só joguei uma vez.', 14);
 
-await likes(p1, ['bia_snipes', 'thai_rush', 'lunavex', 'guiferraz']);
-await likes(p2, ['duducasual', 'guiferraz']);
-await likes(lfg1, ['thai_rush', 'lunavex']);
+await likes(p1, ['duducasual', 'mari_coop', 'lunavex', 'guiferraz']);
+await likes(p2, ['duducasual', 'guiferraz', 'thai_noturna']);
+await likes(lfg1, ['nandaplays', 'thai_noturna', 'duducasual']);
 
 // avaliações
 async function rate(rater, rated, chill, teaching, skill, communication, comment = null) {
@@ -178,14 +185,14 @@ async function rate(rater, rated, chill, teaching, skill, communication, comment
     updatedAt: ts(now - 2 * 24 * 3600 * 1000),
   });
 }
-await rate('thai_rush', 'bia_snipes', 5, 3, 5, 5, 'Mira absurda e sempre dá call.');
-await rate('lunavex', 'bia_snipes', 4, 4, 5, 4);
-await rate('duducasual', 'mari_sup', 5, 5, 4, 5, 'Me ensinou a jogar de suporte com muita paciência.');
-await rate('guiferraz', 'mari_sup', 5, 5, 4, 4);
-await rate('bia_snipes', 'thai_rush', 4, 3, 5, 5, 'Entry insano.');
-await rate('mari_sup', 'guiferraz', 3, 3, 5, 3, 'Joga muito, mas tilta às vezes kkk');
-await rate('mari_sup', 'duducasual', 5, 3, 2, 4, 'Gente boa demais.');
-await rate('bia_snipes', 'lunavex', 5, 5, 5, 5);
+await rate('thai_noturna', 'bia_fazenda', 5, 4, 3, 5, 'Paciência infinita, jogamos 4h e nem vi passar.');
+await rate('nandaplays', 'bia_fazenda', 5, 4, 4, 4);
+await rate('guiferraz', 'mari_coop', 5, 5, 5, 5, 'Me ensinou Deep Rock do zero sem perder a paciência.');
+await rate('thai_noturna', 'mari_coop', 5, 5, 4, 4);
+await rate('bia_fazenda', 'thai_noturna', 4, 3, 4, 5, 'Grita mais que o fantasma kkk');
+await rate('mari_coop', 'guiferraz', 4, 3, 5, 3, 'Joga muito, só fala pouco.');
+await rate('mari_coop', 'duducasual', 5, 3, 2, 4, 'Gente boa demais.');
+await rate('thai_noturna', 'lunavex', 5, 5, 4, 5);
 
 console.log(`Pronto: ${Object.keys(users).length} perfis, ${Object.keys(communities).length} comunidades, posts e avaliações.`);
 console.log(`Senha dos perfis de exemplo (só no emulador): ${PASSWORD}`);

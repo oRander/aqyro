@@ -9,16 +9,16 @@ import { Logo } from '../shell/logo';
 
 /** Perfis criados por scripts/seed.mjs no emulador (e-mail = handle@exemplo.local). */
 const DEMO_USERS: UserMini[] = [
-  { uid: '', handle: 'bia_snipes', name: 'Bia Snipes', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
+  { uid: '', handle: 'bia_fazenda', name: 'Bia', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
   { uid: '', handle: 'duducasual', name: 'Dudu', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
-  { uid: '', handle: 'mari_sup', name: 'Mari', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
+  { uid: '', handle: 'mari_coop', name: 'Mari', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
   { uid: '', handle: 'guiferraz', name: 'Gui Ferraz', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
-  { uid: '', handle: 'thai_rush', name: 'Thaís', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
+  { uid: '', handle: 'thai_noturna', name: 'Thaís', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
   { uid: '', handle: 'lunavex', name: 'Luna Vex', avatarUrl: null, accountType: 'INFLUENCER', category: 'STREAMER', verified: true },
   { uid: '', handle: 'kaio_trem', name: 'Kaio "Trem" Ramos', avatarUrl: null, accountType: 'INFLUENCER', category: 'PRO_PLAYER', verified: true },
   { uid: '', handle: 'nandaplays', name: 'Nanda Plays', avatarUrl: null, accountType: 'INFLUENCER', category: 'CONTENT_CREATOR', verified: false },
   { uid: '', handle: 'pixelnews', name: 'Pixel News', avatarUrl: null, accountType: 'COMMERCIAL', category: 'NEWS', verified: true },
-  { uid: '', handle: 'skinvault', name: 'SkinVault', avatarUrl: null, accountType: 'COMMERCIAL', category: 'SKIN_STORE', verified: false },
+  { uid: '', handle: 'cantinhoindie', name: 'Cantinho Indie', avatarUrl: null, accountType: 'COMMERCIAL', category: 'STORE', verified: false },
   { uid: '', handle: 'arenabet', name: 'Arena Bet', avatarUrl: null, accountType: 'COMMERCIAL', category: 'BETTING', verified: false },
 ];
 
@@ -30,11 +30,11 @@ const DEMO_USERS: UserMini[] = [
       <header class="top"><app-logo [size]="34" /></header>
 
       <section class="hero">
-        <p class="kicker mono">// rede social pra quem joga</p>
-        <h1>Precisa de<br />+1 pro <span class="hl">ranked</span>?</h1>
+        <p class="kicker mono">// pra quem joga o que ninguém joga</p>
+        <h1>Comprou <span class="hl">Ranch Simulator</span><br />e ninguém pra jogar?</h1>
         <p class="lead">
-          Posta um LFG, acha gente do seu nível e avalia depois da partida.
-          Quem é tóxico fica com a nota que merece.
+          Seus amigos só jogam os mesmos três jogos de sempre. Aqui você acha gente
+          pro coop de fazenda, pro terror de madrugada ou pro simulador de caminhão, sem pressão nenhuma.
         </p>
         <div class="board" aria-hidden="true">
           @for (r of sample; track r.game) {
@@ -83,10 +83,10 @@ const DEMO_USERS: UserMini[] = [
       max-width: 1120px; margin: 0 auto; padding: 28px 28px 48px; align-items: center; }
     .top { grid-column: 1 / -1; padding-bottom: 28px; border-bottom: 1px solid var(--border); align-self: start; }
     .kicker { color: var(--accent); margin-bottom: 14px; }
-    .hero h1 { font-size: clamp(3rem, 7vw, 5.6rem); font-weight: 800; line-height: 0.92; letter-spacing: -0.01em; }
+    .hero h1 { font-size: clamp(2.6rem, 5.6vw, 4.6rem); font-weight: 800; line-height: 0.92; letter-spacing: -0.01em; }
     .lead { margin: 22px 0 30px; max-width: 460px; color: var(--text-2); font-size: 1.08rem; }
     .board { border: 1px solid var(--border); max-width: 480px; }
-    .board-row { display: grid; grid-template-columns: 4px 1fr auto 54px; align-items: center; gap: 12px; padding: 0 12px 0 0;
+    .board-row { display: grid; grid-template-columns: 4px 1fr auto 40px; align-items: center; gap: 12px; padding: 0 12px 0 0;
       height: 40px; border-bottom: 1px solid var(--border); }
     .board-row:last-child { border-bottom: 0; }
     .bar { align-self: stretch; }
@@ -118,10 +118,10 @@ export class LoginPage {
   demoUsers = DEMO_USERS;
   /** Só ilustração na tela de entrada. */
   sample = [
-    { game: 'Valorant', mode: 'Ranqueada · Ouro', slots: '2/5', color: '#ff4655' },
-    { game: 'CS2', mode: 'Premier · 12k', slots: '4/5', color: '#f0a830' },
-    { game: 'League of Legends', mode: 'Flex · sup', slots: '3/5', color: '#c8aa6e' },
-    { game: 'Fortnite', mode: 'Squad casual', slots: '1/4', color: '#a66cff' },
+    { game: 'Ranch Simulator', mode: 'PC · hoje à noite', slots: '+1', color: '#c98b4a' },
+    { game: 'Deep Rock Galactic', mode: 'Iniciantes bem-vindos', slots: '+3', color: '#e8a33d' },
+    { game: 'Raft', mode: 'Começar do zero', slots: '+2', color: '#3fa7c9' },
+    { game: 'Euro Truck Simulator 2', mode: 'Comboio no domingo', slots: '+5', color: '#4f86c6' },
   ];
   busy = signal(false);
   error = signal<string | null>(null);

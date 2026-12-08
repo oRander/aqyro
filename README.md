@@ -1,13 +1,14 @@
 # AQYRO
 
-Rede social para a comunidade gamer. A pessoa entra com o Google, escolhe os jogos dela e encontra gente para jogar junto.
+Rede social pra quem joga o que ninguém joga. Comprou Ranch Simulator e nenhum amigo tem? Aqui você acha alguém pra jogar junto: coop de fazenda, terror de madrugada, simulador de caminhão, sobrevivência. O foco não é ranqueada, é companhia.
 
-- **Feed estilo Twitter** com abas: *Para você*, *Seguindo*, *Procurando grupo* e uma aba para cada jogo seu
-- **LFG (procurando grupo):** posts com vagas, modo de jogo e botão "Quero entrar"
+- **Catálogo aberto:** vem com jogos coop, indies e simuladores, e qualquer pessoa adiciona o jogo que estiver faltando
+- **Feed com abas:** *Para você*, *Seguindo*, *Bora jogar* e uma aba para cada jogo seu
+- **Bora jogar:** post chamando gente, com quantas pessoas, quando e onde (PC, console, horário) e botão "Eu topo"
 - **Comunidades:** abertas por jogo ou grupos de amigos privados, que funcionam com link de convite
 - **Reputação:** jogadores se avaliam de 1 a 5 em *É de boa*, *Ensina bem*, *Joga bem* e *Comunicativo*. Média de 4 ou mais vira selo no perfil
-- **Perfis:** jogador (casual/competitivo, procurando time), influenciador (pro player, streamer, criador) e comercial (notícias, loja de skins, time de e-sports e apostas, com aviso de +18)
-- **Busca de jogadores** por jogo, estilo, tipo de perfil e quem procura time
+- **Perfis:** jogador (sem pressa, gosto de desafio ou depende do dia; procurando parceiro), influenciador (streamer, criador, pro player) e comercial (notícias, lojas, apostas com aviso de +18)
+- **Busca de jogadores** por jogo, estilo, tipo de perfil e quem procura parceiro
 
 ## Stack: 100% Firebase, no plano gratuito
 
@@ -28,6 +29,7 @@ O plano gratuito (Spark) não tem Cloud Functions, então **não há backend pr�
 - avaliações de 1 a 5, uma por pessoa, sem autoavaliação e sem avaliar perfil comercial
 - contadores de membros só mudam junto com a entrada ou saída real
 - o selo de verificado só é dado pelo console
+- jogos adicionados ao catálogo não podem ser editados nem apagados, e só aceitam cores da paleta
 
 Os números do perfil (seguidores, posts, médias das avaliações) vêm de **agregações do Firestore** (`count` e `average`), sem contadores que alguém poderia manipular.
 
@@ -50,7 +52,7 @@ Abra http://localhost:4200 e entre como qualquer perfil de exemplo. O botão do 
 
 Os emuladores começam vazios toda vez que são ligados, então rode `npm run seed` de novo depois de reiniciar.
 
-Para testar as regras de segurança (28 cenários, com o emulador ligado e o seed feito):
+Para testar as regras de segurança (34 cenários, com o emulador ligado e o seed feito):
 
 ```bash
 npm run test:rules
@@ -94,7 +96,8 @@ src/app
 |---|---|
 | `users/{uid}` | perfil, jogos, estilo, tipo de conta |
 | `handles/{@}` | reserva do @ único → `{ uid }` |
-| `posts/{id}` | posts, LFG e respostas (`isReply`), curtidas em `likedBy` |
+| `posts/{id}` | posts, "bora jogar" (`kind: LFG`) e respostas (`isReply`), curtidas em `likedBy` |
+| `games/{slug}` | jogos adicionados pela comunidade (os curados ficam em `src/app/core/games.ts`) |
 | `follows/{seguidor_seguido}` | quem segue quem |
 | `ratings/{avaliador_avaliado}` | avaliações de 1 a 5 |
 | `communities/{slug}` + `members/{uid}` | comunidades e membros |
@@ -108,4 +111,4 @@ src/app
 - Notificações (curtidas, respostas, novos seguidores)
 - Moderação (denunciar, aprovar entrada em grupo privado)
 - Upload de imagens e clipes (o Cloud Storage exige o plano Blaze)
-- Chat no grupo do LFG
+- Chat no grupo do "bora jogar"

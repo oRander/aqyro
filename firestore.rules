@@ -23,6 +23,22 @@ service cloud.firestore {
         && s.accountType == u.accountType && s.category == u.category && s.verified == u.verified;
     }
 
+    // ---------- jogos adicionados pela comunidade ----------
+    // games/{slug}. Qualquer pessoa logada adiciona um jogo que falta no catálogo; ninguém edita nem apaga.
+    match /games/{slug} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && slug.size() >= 2 && slug.size() <= 40
+        && request.resource.data.keys().hasOnly(['name', 'shortName', 'genre', 'color', 'createdBy', 'createdAt'])
+        && str(request.resource.data.name, 60) && request.resource.data.name.size() >= 2
+        && str(request.resource.data.shortName, 5) && request.resource.data.shortName.size() >= 1
+        && str(request.resource.data.genre, 30)
+        && request.resource.data.color in ['#c98b4a', '#7fbf5a', '#3fa7c9', '#e8a33d', '#d94b3b',
+                                           '#d6b65a', '#e86a8c', '#7b8cf0', '#3cb6a6', '#a8a39a']
+        && request.resource.data.createdBy == me()
+        && request.resource.data.createdAt == request.time;
+    }
+
     // ---------- @ únicos ----------
     // handles/{handle em minúsculas} = { uid }. Reservar um @ é criar esse documento.
     match /handles/{handle} {

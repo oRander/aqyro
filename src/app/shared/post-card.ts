@@ -38,10 +38,9 @@ import { UserTags } from './user-tags';
 
         @if (p.kind === 'LFG') {
           <div class="lfg">
-            <span class="lfg-tag">LFG</span>
-            <span class="lfg-title">Procurando grupo</span>
+            <span class="lfg-tag">BORA JOGAR</span>
             @if (p.lfgMode) { <span class="lfg-mode">{{ p.lfgMode }}</span> }
-            <span class="slots"><b>{{ p.lfgSlots }}</b> {{ p.lfgSlots === 1 ? 'vaga' : 'vagas' }}</span>
+            <span class="slots"><b>{{ p.lfgSlots }}</b> {{ p.lfgSlots === 1 ? 'pessoa' : 'pessoas' }}</span>
           </div>
         }
 
@@ -58,7 +57,7 @@ import { UserTags } from './user-tags';
             {{ p.likeCount || '' }}
           </button>
           @if (p.kind === 'LFG' && !p.mine) {
-            <button class="btn sm primary join" (click)="open(true); $event.stopPropagation()">Quero entrar</button>
+            <button class="btn sm primary join" (click)="open(true); $event.stopPropagation()">Eu topo</button>
           }
           <span class="spacer"></span>
           @if (p.mine) {

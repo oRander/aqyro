@@ -31,7 +31,7 @@ import { PlayerCardView } from '../shared/player-card';
           <option value="COMMERCIAL">Comerciais</option>
         </select>
       </div>
-      <label class="row small"><input type="checkbox" [ngModel]="lft()" (ngModelChange)="lft.set($event)" /> Só quem está procurando time</label>
+      <label class="row small"><input type="checkbox" [ngModel]="lft()" (ngModelChange)="lft.set($event)" /> Só quem está procurando parceiro</label>
     </div>
 
     @if (loading()) { <div class="spinner"></div> }

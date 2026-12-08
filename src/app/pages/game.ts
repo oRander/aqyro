@@ -28,7 +28,7 @@ type Tab = 'posts' | 'lfg' | 'players' | 'communities';
       </header>
       <nav class="tabs page-tabs">
         <button class="tab" [class.on]="tab() === 'posts'" (click)="tab.set('posts')">Feed</button>
-        <button class="tab" [class.on]="tab() === 'lfg'" (click)="tab.set('lfg')">LFG</button>
+        <button class="tab" [class.on]="tab() === 'lfg'" (click)="tab.set('lfg')">Bora jogar</button>
         <button class="tab" [class.on]="tab() === 'players'" (click)="tab.set('players')">Jogadores</button>
         <button class="tab" [class.on]="tab() === 'communities'" (click)="tab.set('communities')">Comunidades</button>
       </nav>
@@ -36,7 +36,7 @@ type Tab = 'posts' | 'lfg' | 'players' | 'communities';
       @switch (tab()) {
         @case ('players') {
           <div class="section row">
-            <label class="row small"><input type="checkbox" [checked]="lftOnly()" (change)="lftOnly.set(!lftOnly())" /> Só quem procura time</label>
+            <label class="row small"><input type="checkbox" [checked]="lftOnly()" (change)="lftOnly.set(!lftOnly())" /> Só quem procura parceiro</label>
           </div>
           @for (p of players(); track p.user.handle) { <app-player-card [player]="p" /> }
           @empty { <p class="empty">Ninguém encontrado com esse filtro.</p> }

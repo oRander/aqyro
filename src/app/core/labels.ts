@@ -1,7 +1,7 @@
 import { AccountType, PlayStyle, ProfileCategory, RatingSummary } from './models';
 
 export const ACCOUNT_TYPES: { value: AccountType; label: string; hint: string }[] = [
-  { value: 'PLAYER', label: 'Jogador', hint: 'Quero jogar, achar time e fazer amigos' },
+  { value: 'PLAYER', label: 'Jogador', hint: 'Quero achar gente pra jogar e fazer amigos' },
   { value: 'INFLUENCER', label: 'Influenciador', hint: 'Pro player, streamer ou criador de conteúdo' },
   { value: 'COMMERCIAL', label: 'Comercial', hint: 'Portal de notícias, loja, time de e-sports, apostas' },
 ];
@@ -18,9 +18,9 @@ export const CATEGORIES: { value: ProfileCategory; type: AccountType; label: str
 ];
 
 export const PLAY_STYLES: { value: PlayStyle; label: string }[] = [
-  { value: 'CASUAL', label: 'Casual' },
-  { value: 'COMPETITIVE', label: 'Competitivo' },
-  { value: 'BOTH', label: 'Os dois' },
+  { value: 'CASUAL', label: 'Sem pressa' },
+  { value: 'COMPETITIVE', label: 'Gosto de desafio' },
+  { value: 'BOTH', label: 'Depende do dia' },
 ];
 
 export const RATING_CRITERIA: { key: 'chill' | 'teaching' | 'skill' | 'communication'; label: string; badge: string }[] = [

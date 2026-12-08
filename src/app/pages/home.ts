@@ -25,7 +25,7 @@ type Tab = { id: string; label: string; color?: string };
     </header>
 
     <app-composer [fixedGame]="gameTab()" (posted)="onPosted($event)"
-                  [placeholder]="tab() === 'lfg' ? 'Ative o modo Procurar grupo e diga o que você procura' : null" />
+                  [placeholder]="tab() === 'lfg' ? 'Clique em + Bora jogar e diga o que quer jogar' : null" />
 
     <app-feed-list [loader]="loader()" [emptyTitle]="emptyTitle()" [emptyText]="emptyText()" />
   `,
@@ -41,7 +41,7 @@ export class HomePage {
   tabs = computed<Tab[]>(() => [
     { id: 'foryou', label: 'Para você' },
     { id: 'following', label: 'Seguindo' },
-    { id: 'lfg', label: 'LFG' },
+    { id: 'lfg', label: 'Bora jogar' },
     ...(this.auth.me()?.games ?? []).map((g) => ({ id: 'game:' + g.slug, label: g.name, color: g.color })),
   ]);
 

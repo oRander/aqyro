@@ -1,16 +1,18 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
 import { Auth } from '../core/auth.service';
 import { Game } from '../core/models';
+import { AddGame } from '../shared/add-game';
 
 @Component({
   selector: 'app-games',
-  imports: [RouterLink],
+  imports: [RouterLink, AddGame],
   template: `
     <header class="page-head"><div class="title-row"><h1>Jogos</h1></div></header>
-    <div class="section">
-      <input class="input" placeholder="Buscar jogo" [value]="q()" (input)="q.set($any($event.target).value)" aria-label="Buscar jogo" />
+    <div class="section intro">
+      <p class="muted">Do simulador de fazenda ao terror coop. Se o seu jogo não está aqui, adiciona e chama alguém.</p>
+      <input class="input" placeholder="Buscar jogo (ex.: Ranch Simulator)" [value]="q()" (input)="q.set($any($event.target).value)" aria-label="Buscar jogo" />
     </div>
     <div class="grid">
       @for (g of filtered(); track g.slug) {
@@ -22,12 +24,15 @@ import { Game } from '../core/models';
           </span>
           @if (mine().has(g.slug)) { <span class="chip accent">Seu jogo</span> }
         </a>
-      } @empty {
-        <p class="empty">Nenhum jogo encontrado.</p>
       }
     </div>
+    @if (q().trim().length >= 2 && !exact()) {
+      <div class="section"><app-add-game [initial]="q().trim()" (added)="open($event)" /></div>
+    }
   `,
   styles: `
+    .intro { display: flex; flex-direction: column; gap: 12px; }
+    .grid:empty { display: none; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 18px; }
     .game { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--radius);
       background: var(--surface); border: 1px solid var(--border); transition: border-color 0.15s, transform 0.15s; }
@@ -41,6 +46,7 @@ import { Game } from '../core/models';
 export class GamesPage {
   private api = inject(Api);
   private auth = inject(Auth);
+  private router = inject(Router);
   games = signal<Game[]>([]);
   q = signal('');
   mine = computed(() => new Set((this.auth.me()?.games ?? []).map((g) => g.slug)));
@@ -48,6 +54,16 @@ export class GamesPage {
     const q = this.q().trim().toLowerCase();
     return this.games().filter((g) => !q || g.name.toLowerCase().includes(q) || g.shortName.toLowerCase().includes(q));
   });
+
+  /** Já existe um jogo com exatamente esse nome? Aí não oferece adicionar. */
+  exact = computed(() => {
+    const q = this.q().trim().toLowerCase();
+    return this.games().some((g) => g.name.toLowerCase() === q);
+  });
+
+  open(g: Game) {
+    this.router.navigate(['/jogos', g.slug]);
+  }
 
   constructor() {
     this.api.games().subscribe((g) => this.games.set(g));

@@ -58,7 +58,7 @@ await expect('se marcar como verificado', false, () => updateDoc(doc(db, 'users'
 await expect('roubar o @ de outra pessoa', false, () => updateDoc(doc(db, 'users', uid), { handle: 'lunavex', handleLower: 'lunavex' }));
 await expect('mudar a própria bio', true, () => updateDoc(doc(db, 'users', uid), { bio: 'bio nova' }));
 
-const mari = await uidOf('mari_sup');
+const mari = await uidOf('mari_coop');
 const rating = { raterId: uid, ratedId: mari, rater: snap, chill: 5, teaching: 5, skill: 5, communication: 5, comment: null, updatedAt: serverTimestamp() };
 await expect('avaliar outra pessoa (nota 1 a 5)', true, () => setDoc(doc(db, 'ratings', `${uid}_${mari}`), rating));
 await expect('avaliar com nota 10', false, () => setDoc(doc(db, 'ratings', `${uid}_${mari}`), { ...rating, skill: 10 }));
@@ -80,39 +80,54 @@ await expect('seguir alguém', true, () => setDoc(doc(db, 'follows', `${uid}_${l
 await expect('criar "segue" em nome de outra pessoa', false, () =>
   setDoc(doc(db, 'follows', `${mari}_${uid}`), { followerId: mari, followedId: uid, createdAt: serverTimestamp() }));
 
-await expect('inflar o contador de membros sem entrar', false, () => updateDoc(doc(db, 'communities', 'valorant-brasil'), { memberCount: increment(1) }));
-if ((await getDoc(doc(db, 'communities', 'cs2-competitivo', 'members', uid))).exists()) {
+await expect('inflar o contador de membros sem entrar', false, () => updateDoc(doc(db, 'communities', 'terror-coop'), { memberCount: increment(1) }));
+if ((await getDoc(doc(db, 'communities', 'deep-rock-br', 'members', uid))).exists()) {
   await expect('sair de uma comunidade', true, async () => {
     const b = writeBatch(db);
-    b.delete(doc(db, 'communities', 'cs2-competitivo', 'members', uid));
-    b.update(doc(db, 'communities', 'cs2-competitivo'), { memberCount: increment(-1) });
+    b.delete(doc(db, 'communities', 'deep-rock-br', 'members', uid));
+    b.update(doc(db, 'communities', 'deep-rock-br'), { memberCount: increment(-1) });
     await b.commit();
   });
 }
 await expect('entrar numa comunidade', true, async () => {
   const b = writeBatch(db);
-  b.set(doc(db, 'communities', 'cs2-competitivo', 'members', uid), { uid, communityId: 'cs2-competitivo', role: 'MEMBER', user: snap, joinedAt: serverTimestamp() });
-  b.update(doc(db, 'communities', 'cs2-competitivo'), { memberCount: increment(1) });
+  b.set(doc(db, 'communities', 'deep-rock-br', 'members', uid), { uid, communityId: 'deep-rock-br', role: 'MEMBER', user: snap, joinedAt: serverTimestamp() });
+  b.update(doc(db, 'communities', 'deep-rock-br'), { memberCount: increment(1) });
   await b.commit();
 });
 await expect('entrar como dono de comunidade dos outros', false, async () => {
   const b = writeBatch(db);
-  b.set(doc(db, 'communities', 'construtores', 'members', uid), { uid, communityId: 'construtores', role: 'OWNER', user: snap, joinedAt: serverTimestamp() });
-  b.update(doc(db, 'communities', 'construtores'), { memberCount: increment(1) });
+  b.set(doc(db, 'communities', 'terror-coop', 'members', uid), { uid, communityId: 'terror-coop', role: 'OWNER', user: snap, joinedAt: serverTimestamp() });
+  b.update(doc(db, 'communities', 'terror-coop'), { memberCount: increment(1) });
   await b.commit();
 });
 
+// ---- catálogo de jogos aberto ----
+const newGame = (uid, extra = {}) => ({
+  name: 'Jogo Teste', shortName: 'JT', genre: 'Coop', color: '#3fa7c9', createdBy: uid, createdAt: serverTimestamp(), ...extra,
+});
+// slug fixo: no emulador o jogo de teste fica criado uma vez só (ninguém pode apagar jogo)
+const testSlug = 'jogo-teste';
+if (!(await getDoc(doc(db, 'games', testSlug))).exists()) {
+  await expect('adicionar um jogo que falta no catálogo', true, () => setDoc(doc(db, 'games', testSlug), newGame(uid)));
+}
+await expect('editar um jogo já adicionado', false, () => setDoc(doc(db, 'games', testSlug), newGame(uid, { name: 'Outro nome' })));
+await expect('apagar um jogo do catálogo', false, () => deleteDoc(doc(db, 'games', testSlug)));
+await expect('adicionar jogo em nome de outra pessoa', false, () => setDoc(doc(db, 'games', `${testSlug}-b`), newGame(mari)));
+await expect('adicionar jogo com cor fora da paleta', false, () => setDoc(doc(db, 'games', `${testSlug}-c`), newGame(uid, { color: '#ff00ff' })));
+await expect('adicionar jogo com slug inválido', false, () => setDoc(doc(db, 'games', 'Jogo Teste!'), newGame(uid)));
+
 // ---- Thaís: é membro do grupo privado ----
-({ uid, snap } = await login('thai_rush'));
+({ uid, snap } = await login('thai_noturna'));
 await expect('membro lê posts do grupo privado', true, () =>
   getDocs(query(collection(db, 'posts'), where('communityId', '==', squad), where('visibility', '==', 'private'), where('isReply', '==', false))));
 await expect('membro posta no grupo privado', true, () =>
-  setDoc(newPost(), basePost(uid, snap, { communityId: squad, communityName: 'Squad da Madrugada', visibility: 'private', gameSlug: 'valorant' })));
+  setDoc(newPost(), basePost(uid, snap, { communityId: squad, communityName: 'Squad da Madrugada', visibility: 'private', gameSlug: 'lethal-company' })));
 await expect('marcar post de grupo privado como público', false, () =>
   setDoc(newPost(), basePost(uid, snap, { communityId: squad, communityName: 'Squad da Madrugada', visibility: 'public' })));
 
 // limpeza: apaga os posts que o teste conseguiu criar (cada autor apaga o seu)
-for (const h of ['duducasual', 'thai_rush']) {
+for (const h of ['duducasual', 'thai_noturna']) {
   await login(h);
   for (const r of created) {
     const d = await getDoc(r).catch(() => null);

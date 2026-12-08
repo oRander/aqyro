@@ -7,13 +7,14 @@ import { Auth } from '../core/auth.service';
 import { ACCOUNT_TYPES, CATEGORIES, PLAY_STYLES } from '../core/labels';
 import { AccountType, Game, PlayStyle, ProfileCategory } from '../core/models';
 import { Toast } from '../core/toast.service';
+import { AddGame } from '../shared/add-game';
 import { Avatar } from '../shared/avatar';
 import { Logo } from '../shell/logo';
 
 /** Primeiro cadastro (depois do Google) e também a tela de editar perfil. */
 @Component({
   selector: 'app-onboarding',
-  imports: [FormsModule, RouterLink, Avatar, Logo],
+  imports: [FormsModule, RouterLink, Avatar, Logo, AddGame],
   template: `
     <div [class.standalone]="!edit" class="page">
       @if (edit) {
@@ -64,14 +65,18 @@ import { Logo } from '../shell/logo';
 
         <fieldset>
           <legend>Seus jogos <span class="muted small">({{ selectedGames().size }}/12)</span></legend>
-          <p class="hint">Cada jogo vira uma aba no seu feed.</p>
+          <p class="hint">Cada jogo vira uma aba no seu feed. Pode ser aquele que ninguém do seu grupo tem.</p>
+          <input class="input" placeholder="Buscar jogo" [value]="gameQuery()" (input)="gameQuery.set($any($event.target).value)" aria-label="Buscar jogo" />
           <div class="chips">
-            @for (g of games(); track g.slug) {
+            @for (g of shownGames(); track g.slug) {
               <button type="button" class="pick" [class.on]="selectedGames().has(g.slug)" (click)="toggleGame(g)">
                 <span class="dot" [style.background]="g.color"></span>{{ g.name }}
               </button>
             }
           </div>
+          @if (gameQuery().trim().length >= 2 && !exactGame()) {
+            <app-add-game [initial]="gameQuery().trim()" (added)="onAdded($event)" />
+          }
         </fieldset>
 
         <fieldset>
@@ -84,7 +89,7 @@ import { Logo } from '../shell/logo';
           @if (accountType() === 'PLAYER') {
             <label class="switch">
               <input type="checkbox" name="lft" [(ngModel)]="lookingForTeam" />
-              <span><strong>Procurando time</strong><span class="muted small"> · aparece em destaque na busca de jogadores</span></span>
+              <span><strong>Procurando parceiro de jogo</strong><span class="muted small"> · aparece em destaque na busca de jogadores</span></span>
             </label>
           }
         </fieldset>
@@ -92,7 +97,7 @@ import { Logo } from '../shell/logo';
         <div class="field">
           <label for="bio">Bio</label>
           <textarea id="bio" class="input" name="bio" [(ngModel)]="bio" maxlength="300" rows="3"
-                    placeholder="Main, rank, horário que joga, o que procura..."></textarea>
+                    placeholder="O que você joga, em que plataforma, que horas costuma jogar..."></textarea>
         </div>
 
         @if (accountType() !== 'PLAYER') {
@@ -159,6 +164,15 @@ export class OnboardingPage {
   twitch = signal('');
   youtube = signal('');
   selectedGames = signal<Set<string>>(new Set());
+  gameQuery = signal('');
+  /** Selecionados primeiro; com busca, só o que bate. */
+  shownGames = computed(() => {
+    const q = this.gameQuery().trim().toLowerCase();
+    const sel = this.selectedGames();
+    const list = this.games().filter((g) => !q || sel.has(g.slug) || g.name.toLowerCase().includes(q));
+    return [...list.filter((g) => sel.has(g.slug)), ...list.filter((g) => !sel.has(g.slug))];
+  });
+  exactGame = computed(() => this.games().some((g) => g.name.toLowerCase() === this.gameQuery().trim().toLowerCase()));
   saving = signal(false);
   error = signal<string | null>(null);
 
@@ -213,6 +227,12 @@ export class OnboardingPage {
   setType(t: AccountType) {
     this.accountType.set(t);
     if (!CATEGORIES.some((c) => c.value === this.category() && c.type === t)) this.category.set(null);
+  }
+
+  onAdded(g: Game) {
+    this.games.update((list) => (list.some((x) => x.slug === g.slug) ? list : [...list, g]));
+    if (!this.selectedGames().has(g.slug)) this.toggleGame(g);
+    this.gameQuery.set('');
   }
 
   toggleGame(g: Game) {

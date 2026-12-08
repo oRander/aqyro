@@ -8,9 +8,9 @@ import {
 } from 'firebase/firestore';
 import { Observable, defer, from } from 'rxjs';
 import { auth, db } from './firebase';
-import { GAMES, gameBySlug, gamesOf } from './games';
+import { GAME_COLORS, allGames, gameBySlug, gamesOf, registerGames, shortNameOf, slugify as gameSlugOf } from './games';
 import {
-  AccountType, Community, CommunityKind, GameDetail, Me, Member, NewPost, PlayStyle, PlayerCard, Post, PostKind,
+  AccountType, Community, CommunityKind, Game, GameDetail, Me, Member, NewPost, PlayStyle, PlayerCard, Post, PostKind,
   PostThread, Privacy, Profile, RateInput, Rating, RatingSummary, UpdateProfile, UserMini,
 } from './models';
 
@@ -28,16 +28,33 @@ class AppError extends Error {
   }
 }
 
-/** Promessa vira Observable "preguiçoso" (só executa no subscribe). */
+/**
+ * Jogos adicionados pela comunidade: lidos uma vez por sessão e juntados ao catálogo em memória.
+ * Se falhar (ex.: ainda sem login), tenta de novo na próxima chamada.
+ */
+let catalog: Promise<void> | null = null;
+function loadCatalog(): Promise<void> {
+  if (!auth.currentUser) return Promise.resolve();
+  catalog ??= getDocs(collection(db, 'games'))
+    .then((snap) => registerGames(snap.docs.map((d) => toGame(d.id, d.data()))))
+    .catch(() => { catalog = null; });
+  return catalog;
+}
+
+function toGame(slug: string, d: DocumentData): Game {
+  return { slug, name: d['name'], shortName: d['shortName'], genre: d['genre'], color: d['color'] };
+}
+
+/** Promessa vira Observable "preguiçoso" (só executa no subscribe), com o catálogo de jogos já carregado. */
 function rx<T>(fn: () => Promise<T>): Observable<T> {
-  return defer(() => from(fn()));
+  return defer(() => from(loadCatalog().then(fn)));
 }
 
 function iso(v: unknown): string {
   return v instanceof Timestamp ? v.toDate().toISOString() : new Date().toISOString();
 }
 
-function slugify(name: string): string {
+function communitySlug(name: string): string {
   const base = name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 32).replace(/-$/, '');
   return base.length >= 3 ? base : `comunidade-${base}`.replace(/-$/, '');
@@ -251,7 +268,7 @@ export class Api {
           data['gameSlug'] = body.gameSlug;
         }
         if (body.kind === 'LFG') {
-          if (!data['gameSlug']) throw new AppError('Escolha o jogo para procurar grupo');
+          if (!data['gameSlug']) throw new AppError('Escolha o jogo pra chamar alguém');
           Object.assign(data, { kind: 'LFG', lfgSlots: body.lfgSlots ?? 1, lfgMode: body.lfgMode?.trim() || null });
         }
       }
@@ -315,7 +332,33 @@ export class Api {
   // ======================= jogos =======================
 
   games() {
-    return rx(async () => GAMES);
+    return rx(async () => allGames());
+  }
+
+  /** Adiciona um jogo ao catálogo (ou devolve o que já existe com o mesmo nome). */
+  addGame(name: string, genre: string) {
+    return rx(async () => {
+      const clean = name.trim().replace(/\s+/g, ' ');
+      const slug = gameSlugOf(clean);
+      if (clean.length < 2 || slug.length < 2) throw new AppError('Nome do jogo muito curto');
+      const known = gameBySlug(slug);
+      if (known) return known;
+      const ref = doc(db, 'games', slug);
+      const game = await runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        if (snap.exists()) return toGame(slug, snap.data());
+        let h = 0;
+        for (const c of slug) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+        const data = {
+          name: clean.slice(0, 60), shortName: shortNameOf(clean), genre: genre.slice(0, 30),
+          color: GAME_COLORS[h % GAME_COLORS.length], createdBy: this.uid(), createdAt: serverTimestamp(),
+        };
+        tx.set(ref, data);
+        return toGame(slug, data);
+      });
+      registerGames([game]);
+      return game;
+    });
   }
 
   game(slug: string) {
@@ -552,7 +595,7 @@ export class Api {
       if (body.kind === 'GAME' && !body.gameSlug) throw new AppError('Comunidade de jogo precisa de um jogo');
 
       // Grupo privado ganha sufixo aleatório: o link vira o convite e não dá para adivinhar.
-      const base = slugify(name) + (body.privacy === 'PRIVATE' ? '-' + randomSuffix() : '');
+      const base = communitySlug(name) + (body.privacy === 'PRIVATE' ? '-' + randomSuffix() : '');
       let slug = base;
       for (let i = 2; (await getDoc(doc(db, 'communities', slug))).exists(); i++) slug = `${base}-${i}`;
 

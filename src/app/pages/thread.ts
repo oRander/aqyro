@@ -18,7 +18,7 @@ import { PostCard } from '../shared/post-card';
     @if (thread(); as t) {
       <app-post-card [post]="t.post" [linked]="false" (changed)="updateMain($event)" (deleted)="back()" />
       <app-composer [parentId]="t.post.id"
-                    [placeholder]="t.post.kind === 'LFG' ? 'Chame pra jogar: seu rank, função, quando pode...' : null"
+                    [placeholder]="t.post.kind === 'LFG' ? 'Topa? Diga quando pode e onde joga (PC, console...)' : null"
                     (posted)="addReply($event)" />
       @for (r of t.replies; track r.id) {
         <app-post-card [post]="r" [reply]="true" [linked]="false" (changed)="updateReply($event)" (deleted)="removeReply($event)" />

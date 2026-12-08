@@ -7,7 +7,7 @@ import { Avatar } from './avatar';
 
 const MAX = 500;
 
-/** Caixa de publicar: post normal, "procurando grupo" (LFG) ou resposta. */
+/** Caixa de publicar: post normal, "bora jogar" (chamado pra jogar junto, kind LFG no banco) ou resposta. */
 @Component({
   selector: 'app-composer',
   imports: [FormsModule, Avatar],
@@ -21,14 +21,14 @@ const MAX = 500;
 
         @if (lfg()) {
           <div class="lfg">
-            <span class="lfg-tag">LFG</span>
-            <label class="mini">Vagas
+            <span class="lfg-tag">BORA JOGAR</span>
+            <label class="mini">Pessoas
               <select class="input" name="slots" [(ngModel)]="slots">
                 @for (n of [1, 2, 3, 4, 5]; track n) { <option [ngValue]="n">{{ n }}</option> }
               </select>
             </label>
-            <label class="mini">Modo
-              <input class="input" name="mode" [(ngModel)]="mode" placeholder="Ranqueada, casual..." maxlength="40" />
+            <label class="mini">Quando / como
+              <input class="input" name="mode" [(ngModel)]="mode" placeholder="PC, sábado à noite..." maxlength="40" />
             </label>
           </div>
         }
@@ -43,7 +43,7 @@ const MAX = 500;
             }
             <button type="button" class="btn sm" [class.lfg-on]="lfg()" (click)="lfg.set(!lfg())"
                     [attr.aria-pressed]="lfg()" title="Chamar gente pra jogar junto">
-              {{ lfg() ? 'LFG ligado' : '+ LFG' }}
+              {{ lfg() ? 'Chamando gente' : '+ Bora jogar' }}
             </button>
           }
           <span class="spacer"></span>
@@ -102,7 +102,7 @@ export class Composer {
   placeholderText = computed(() => {
     if (this.placeholder()) return this.placeholder()!;
     if (this.parentId()) return 'Escreva sua resposta';
-    return this.lfg() ? 'Conte o que você procura: rank, função, horário...' : 'O que está rolando na sua partida?';
+    return this.lfg() ? 'Conte o que você quer jogar: plataforma, horário, se tem mic...' : 'Jogando o quê hoje?';
   });
 
   focus() {
