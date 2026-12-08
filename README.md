@@ -1,5 +1,7 @@
 # AQYRO
 
+**No ar:** https://aqyro-2c8fb.web.app
+
 Rede social de quem joga. Do jogo que todo mundo joga àquele que só você comprou: aqui você acha alguém pra jogar junto, entra em comunidades e descobre quem é gente boa de jogar.
 
 - **Catálogo aberto:** vem com os jogos mais populares e vários coop e indies, e qualquer pessoa adiciona o jogo que estiver faltando
