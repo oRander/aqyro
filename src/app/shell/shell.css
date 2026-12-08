@@ -47,7 +47,7 @@ a.side-row:hover strong, a.side-text:hover strong { text-decoration: underline; 
 
 @media (max-width: 1180px) {
   .layout { grid-template-columns: 84px minmax(0, 620px) 300px; }
-  .nav-item span, .brand ::ng-deep .word, .me-text, .me-card .btn { display: none; }
+  .nav-item > span:not(.ico), .brand ::ng-deep .word, .me-text, .me-card .btn { display: none; }
   .nav-item { justify-content: center; padding: 12px; }
   .me-card { justify-content: center; padding: 8px; background: none; border: 0; }
   .left { align-items: center; padding: 18px 8px; }
@@ -68,3 +68,8 @@ a.side-row:hover strong, a.side-text:hover strong { text-decoration: underline; 
   .bottom-nav a { padding: 10px; color: var(--muted); display: inline-flex; }
   .bottom-nav a.on { color: var(--accent); }
 }
+
+.ico { position: relative; display: inline-flex; }
+.badge { position: absolute; top: -6px; right: -8px; min-width: 17px; height: 17px; padding: 0 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent); color: var(--accent-ink); font: 700 0.66rem var(--font-mono); border: 2px solid var(--bg); }

@@ -13,6 +13,7 @@
       @if (p.me) {
         <a class="btn" routerLink="/configuracoes">Editar perfil</a>
       } @else {
+        <button class="btn" (click)="message()" [disabled]="opening()">Mensagem</button>
         @if (canRate()) {
           <button class="btn" (click)="rateOpen.set(!rateOpen())">{{ p.myRating ? 'Editar avaliação' : 'Avaliar' }}</button>
         }
@@ -34,7 +35,7 @@
     @if (p.bio) { <p class="bio">{{ p.bio }}</p> }
 
     <div class="chips">
-      @if (p.lookingForTeam) { <span class="chip green">Procurando time</span> }
+      @if (p.lookingForTeam) { <span class="chip green">Procurando parceiro</span> }
       @if (p.user.accountType === 'PLAYER') { <span class="chip cyan">{{ style() }}</span> }
       @for (b of badges(); track b) { <span class="chip accent">✦ {{ b }}</span> }
     </div>

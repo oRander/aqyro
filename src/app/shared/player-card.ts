@@ -7,7 +7,7 @@ import { Avatar } from './avatar';
 import { GameChip } from './game-chip';
 import { UserTags } from './user-tags';
 
-/** Cartão de jogador na busca: estilo, se procura time, jogos e reputação. */
+/** Cartão de jogador na busca: estilo, se procura parceiro, jogos e reputação. */
 @Component({
   selector: 'app-player-card',
   imports: [RouterLink, Avatar, UserTags, GameChip, DecimalPipe],
@@ -27,7 +27,7 @@ import { UserTags } from './user-tags';
         </div>
         @if (p.bio) { <p class="bio">{{ p.bio }}</p> }
         <div class="chips">
-          @if (p.lookingForTeam) { <span class="chip green">Procurando time</span> }
+          @if (p.lookingForTeam) { <span class="chip green">Procurando parceiro</span> }
           @if (p.user.accountType === 'PLAYER') { <span class="chip cyan">{{ style() }}</span> }
           @for (b of badges(); track b) { <span class="chip accent">{{ b }}</span> }
           @for (g of p.games.slice(0, 4); track g.slug) { <app-game-chip [game]="g" /> }

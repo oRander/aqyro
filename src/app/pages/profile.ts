@@ -2,10 +2,11 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api.service';
 import { badges, RATING_CRITERIA, styleLabel } from '../core/labels';
 import { Profile, Rating } from '../core/models';
+import { Social } from '../core/social.service';
 import { TimeAgoPipe } from '../core/time-ago.pipe';
 import { Toast } from '../core/toast.service';
 import { Avatar } from '../shared/avatar';
@@ -24,6 +25,9 @@ import { UserTags } from '../shared/user-tags';
 export class ProfilePage {
   private api = inject(Api);
   private toast = inject(Toast);
+  private social = inject(Social);
+  private router = inject(Router);
+  opening = signal(false);
   private title = inject(Title);
 
   handle = input.required<string>();
@@ -92,6 +96,20 @@ export class ProfilePage {
 
   setScore(key: 'chill' | 'teaching' | 'skill' | 'communication', v: number) {
     this.form.update((f) => ({ ...f, [key]: v }));
+  }
+
+  /** Abre (ou cria) a conversa individual com essa pessoa. */
+  async message() {
+    const p = this.profile();
+    if (!p) return;
+    this.opening.set(true);
+    try {
+      this.router.navigate(['/mensagens', await this.social.openDm(p.user.uid)]);
+    } catch (e) {
+      this.toast.show(errorMessage(e));
+    } finally {
+      this.opening.set(false);
+    }
   }
 
   toggleFollow() {

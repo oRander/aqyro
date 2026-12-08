@@ -177,3 +177,43 @@ export interface RateInput {
   communication: number;
   comment: string | null;
 }
+
+// ---------- notificações ----------
+export type NotificationType = 'FOLLOW' | 'LIKE' | 'REPLY' | 'RATE' | 'JOIN';
+
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  actor: UserMini;
+  postId: string | null;
+  communityId: string | null;
+  communityName: string | null;
+  text: string | null;
+  read: boolean;
+  createdAt: string;
+}
+
+// ---------- chat ----------
+export type ChatType = 'DM' | 'GROUP';
+
+export interface Chat {
+  id: string;
+  type: ChatType;
+  name: string | null;
+  members: string[];
+  createdBy: string;
+  lastMessage: { id: string; text: string; senderId: string; senderName: string; at: string } | null;
+  updatedAt: string;
+  unread: boolean;
+  /** Os outros participantes (sem você). */
+  others: UserMini[];
+}
+
+export interface Message {
+  id: string;
+  senderId: string;
+  sender: UserMini;
+  text: string;
+  createdAt: string;
+  mine: boolean;
+}

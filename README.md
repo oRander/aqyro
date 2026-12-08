@@ -11,6 +11,8 @@ Rede social de quem joga. Do jogo que todo mundo joga àquele que só você comp
 - **Reputação:** jogadores se avaliam de 1 a 5 em *É de boa*, *Ensina bem*, *Joga bem* e *Comunicativo*. Média de 4 ou mais vira selo no perfil
 - **Perfis:** jogador (casual, competitivo ou depende do dia; procurando parceiro), influenciador (streamer, criador, pro player) e comercial (notícias, lojas, apostas com aviso de +18)
 - **Busca de jogadores** por jogo, estilo, tipo de perfil e quem procura parceiro
+- **Chat em tempo real:** conversa individual (botão "Mensagem" no perfil) e grupos de até 20 pessoas, com dono que adiciona, remove e renomeia
+- **Notificações:** quando alguém te segue, curte, responde, avalia ou entra na sua comunidade, com contador de não lidas no menu
 
 ## Stack: 100% Firebase, no plano gratuito
 
@@ -32,6 +34,8 @@ O plano gratuito (Spark) não tem Cloud Functions, então **não há backend pr�
 - contadores de membros só mudam junto com a entrada ou saída real
 - o selo de verificado só é dado pelo console
 - jogos adicionados ao catálogo não podem ser editados nem apagados, e só aceitam cores da paleta
+- só quem participa lê e escreve numa conversa; só o dono do grupo muda nome e membros
+- notificação só pode ser criada se a ação existir de fato (o segue, a curtida, a resposta...) e só o dono lê as suas
 
 Os números do perfil (seguidores, posts, médias das avaliações) vêm de **agregações do Firestore** (`count` e `average`), sem contadores que alguém poderia manipular.
 
@@ -54,7 +58,7 @@ Abra http://localhost:4200 e entre como qualquer perfil de exemplo. O botão do 
 
 Os emuladores começam vazios toda vez que são ligados, então rode `npm run seed` de novo depois de reiniciar.
 
-Para testar as regras de segurança (34 cenários, com o emulador ligado e o seed feito):
+Para testar as regras de segurança (51 cenários, com o emulador ligado e o seed feito):
 
 ```bash
 npm run test:rules
@@ -99,6 +103,8 @@ src/app
 | `users/{uid}` | perfil, jogos, estilo, tipo de conta |
 | `handles/{@}` | reserva do @ único → `{ uid }` |
 | `posts/{id}` | posts, "bora jogar" (`kind: LFG`) e respostas (`isReply`), curtidas em `likedBy` |
+| `users/{uid}/notifications/{id}` | notificações (id fixo por ação, para não repetir) |
+| `chats/{id}` + `messages/` | conversas individuais (`dm_{uid}_{uid}`) e grupos, com a última mensagem e quando cada um leu |
 | `games/{slug}` | jogos adicionados pela comunidade (os curados ficam em `src/app/core/games.ts`) |
 | `follows/{seguidor_seguido}` | quem segue quem |
 | `ratings/{avaliador_avaliado}` | avaliações de 1 a 5 |
@@ -110,7 +116,6 @@ src/app
 
 ## Próximos passos
 
-- Notificações (curtidas, respostas, novos seguidores)
-- Moderação (denunciar, aprovar entrada em grupo privado)
+- Moderação (denunciar, bloquear, aprovar entrada em grupo privado)
+- Notificações push no celular (o FCM funciona no plano gratuito, mas o envio precisa de um servidor)
 - Upload de imagens e clipes (o Cloud Storage exige o plano Blaze)
-- Chat no grupo do "bora jogar"

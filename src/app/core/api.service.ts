@@ -87,19 +87,32 @@ export class Api {
     this.current = me;
   }
 
-  private uid(): string {
+  uid(): string {
     const u = auth.currentUser;
     if (!u) throw new AppError('Faça login para continuar');
     return u.uid;
   }
 
-  private snapshot(): UserMini {
+  snapshot(): UserMini {
     const me = this.current;
     if (!me?.handle) throw new AppError('Complete seu perfil primeiro');
     return {
       uid: me.id, handle: me.handle, name: me.name, avatarUrl: me.avatarUrl,
       accountType: me.accountType, category: me.category, verified: me.verified,
     };
+  }
+
+  /**
+   * Avisa alguém de uma ação sua (seguir, curtir...). Vai depois da ação, separado, e erros são ignorados:
+   * se a notificação já existe (curtiu, descurtiu, curtiu de novo) a regra recusa e tudo bem.
+   */
+  private notify(to: string, id: string, data: Record<string, unknown>) {
+    const me = auth.currentUser?.uid;
+    if (!me || to === me || !this.current?.handle) return;
+    setDoc(doc(db, 'users', to, 'notifications', id), {
+      type: data['type'], actorId: me, actor: this.snapshot(), postId: null, replyId: null,
+      communityId: null, communityName: null, text: null, ...data, read: false, createdAt: serverTimestamp(),
+    }).catch(() => undefined);
   }
 
   // ======================= perfil próprio =======================
@@ -282,6 +295,14 @@ export class Api {
 
       batch.set(ref, data);
       await batch.commit();
+      if (data['isReply']) {
+        const root = await getDoc(doc(db, 'posts', data['parentId'] as string)).catch(() => null);
+        if (root?.exists()) {
+          this.notify(root.data()['authorId'], `reply_${ref.id}`, {
+            type: 'REPLY', postId: root.id, replyId: ref.id, text: content.slice(0, 140),
+          });
+        }
+      }
       return this.toPost(await getDoc(ref));
     });
   }
@@ -325,7 +346,11 @@ export class Api {
   like(id: string) {
     return rx(async () => {
       await updateDoc(doc(db, 'posts', id), { likedBy: arrayUnion(this.uid()) });
-      return this.toPost(await getDoc(doc(db, 'posts', id)));
+      const snap = await getDoc(doc(db, 'posts', id));
+      this.notify(snap.data()?.['authorId'], `like_${id}_${this.uid()}`, {
+        type: 'LIKE', postId: id, text: String(snap.data()?.['content'] ?? '').slice(0, 140),
+      });
+      return this.toPost(snap);
     });
   }
 
@@ -393,13 +418,13 @@ export class Api {
 
   // ======================= perfis =======================
 
-  private async uidOf(handle: string): Promise<string> {
+  async uidOf(handle: string): Promise<string> {
     const snap = await getDoc(doc(db, 'handles', handle.toLowerCase()));
     if (!snap.exists()) throw new AppError('Perfil não encontrado');
     return snap.data()['uid'];
   }
 
-  private mini(id: string, d: DocumentData): UserMini {
+  mini(id: string, d: DocumentData): UserMini {
     return {
       uid: id, handle: d['handle'], name: d['name'], avatarUrl: d['avatarUrl'] ?? null,
       accountType: d['accountType'], category: d['category'] ?? null, verified: !!d['verified'],
@@ -460,6 +485,7 @@ export class Api {
       const uid = await this.uidOf(handle);
       if (uid === me) throw new AppError('Você não pode seguir a si mesmo');
       await setDoc(doc(db, 'follows', `${me}_${uid}`), { followerId: me, followedId: uid, createdAt: serverTimestamp() });
+      this.notify(uid, `follow_${me}`, { type: 'FOLLOW' });
     });
   }
 
@@ -485,6 +511,7 @@ export class Api {
         chill: body.chill, teaching: body.teaching, skill: body.skill, communication: body.communication,
         comment: body.comment?.trim() || null, updatedAt: serverTimestamp(),
       });
+      this.notify(uid, `rate_${me}`, { type: 'RATE' });
       return this.toRating((await getDoc(ref)).data()!);
     });
   }
@@ -629,6 +656,10 @@ export class Api {
         batch.set(memberRef, { uid, communityId: slug, role: 'MEMBER', user: this.snapshot(), joinedAt: serverTimestamp() });
         batch.update(doc(db, 'communities', slug), { memberCount: increment(1) });
         await batch.commit();
+        const c = await getDoc(doc(db, 'communities', slug));
+        this.notify(c.data()?.['ownerId'], `join_${slug}_${uid}`, {
+          type: 'JOIN', communityId: slug, communityName: c.data()?.['name'] ?? null,
+        });
       }
       return this.getCommunity(slug);
     });

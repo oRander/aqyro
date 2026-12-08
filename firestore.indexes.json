@@ -1,46 +1,198 @@
 {
   "indexes": [
-    { "collectionGroup": "posts", "queryScope": "COLLECTION", "fields": [
-      { "fieldPath": "visibility", "order": "ASCENDING" },
-      { "fieldPath": "isReply", "order": "ASCENDING" },
-      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
-    { "collectionGroup": "posts", "queryScope": "COLLECTION", "fields": [
-      { "fieldPath": "visibility", "order": "ASCENDING" },
-      { "fieldPath": "isReply", "order": "ASCENDING" },
-      { "fieldPath": "kind", "order": "ASCENDING" },
-      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
-    { "collectionGroup": "posts", "queryScope": "COLLECTION", "fields": [
-      { "fieldPath": "gameSlug", "order": "ASCENDING" },
-      { "fieldPath": "visibility", "order": "ASCENDING" },
-      { "fieldPath": "isReply", "order": "ASCENDING" },
-      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
-    { "collectionGroup": "posts", "queryScope": "COLLECTION", "fields": [
-      { "fieldPath": "gameSlug", "order": "ASCENDING" },
-      { "fieldPath": "visibility", "order": "ASCENDING" },
-      { "fieldPath": "isReply", "order": "ASCENDING" },
-      { "fieldPath": "kind", "order": "ASCENDING" },
-      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
-    { "collectionGroup": "posts", "queryScope": "COLLECTION", "fields": [
-      { "fieldPath": "authorId", "order": "ASCENDING" },
-      { "fieldPath": "visibility", "order": "ASCENDING" },
-      { "fieldPath": "isReply", "order": "ASCENDING" },
-      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
-    { "collectionGroup": "posts", "queryScope": "COLLECTION", "fields": [
-      { "fieldPath": "communityId", "order": "ASCENDING" },
-      { "fieldPath": "visibility", "order": "ASCENDING" },
-      { "fieldPath": "isReply", "order": "ASCENDING" },
-      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
-    { "collectionGroup": "users", "queryScope": "COLLECTION", "fields": [
-      { "fieldPath": "games", "arrayConfig": "CONTAINS" },
-      { "fieldPath": "onboarded", "order": "ASCENDING" } ] },
-    { "collectionGroup": "communities", "queryScope": "COLLECTION", "fields": [
-      { "fieldPath": "privacy", "order": "ASCENDING" },
-      { "fieldPath": "kind", "order": "ASCENDING" },
-      { "fieldPath": "gameSlug", "order": "ASCENDING" } ] }
+    {
+      "collectionGroup": "posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "visibility",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "isReply",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "visibility",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "isReply",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "kind",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "gameSlug",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "visibility",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "isReply",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "gameSlug",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "visibility",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "isReply",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "kind",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "authorId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "visibility",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "isReply",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "communityId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "visibility",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "isReply",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "users",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "games",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "onboarded",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "communities",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "privacy",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "kind",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "gameSlug",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "chats",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "members",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "DESCENDING"
+        }
+      ]
+    }
   ],
   "fieldOverrides": [
-    { "collectionGroup": "members", "fieldPath": "uid", "indexes": [
-      { "order": "ASCENDING", "queryScope": "COLLECTION" },
-      { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" } ] }
+    {
+      "collectionGroup": "members",
+      "fieldPath": "uid",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    }
   ]
 }

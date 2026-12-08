@@ -3,7 +3,7 @@
 import { initializeApp, setLogLevel } from 'firebase/app';
 import { connectAuthEmulator, getAuth, signInWithEmailAndPassword } from 'firebase/auth';
 import {
-  arrayUnion, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, increment, query,
+  arrayUnion, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, increment, limit, query,
   serverTimestamp, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 
@@ -117,6 +117,79 @@ await expect('adicionar jogo em nome de outra pessoa', false, () => setDoc(doc(d
 await expect('adicionar jogo com cor fora da paleta', false, () => setDoc(doc(db, 'games', `${testSlug}-c`), newGame(uid, { color: '#ff00ff' })));
 await expect('adicionar jogo com slug inválido', false, () => setDoc(doc(db, 'games', 'Jogo Teste!'), newGame(uid)));
 
+// ---- notificações ----
+const gui = await uidOf('guiferraz');
+const notif = (type, extra = {}) => ({
+  type, actorId: uid, actor: snap, postId: null, replyId: null, communityId: null, communityName: null, text: null,
+  read: false, createdAt: serverTimestamp(), ...extra,
+});
+await expect('notificar "começou a te seguir" sem seguir', false, () =>
+  setDoc(doc(db, 'users', gui, 'notifications', `follow_${uid}`), notif('FOLLOW')));
+await expect('ler notificações de outra pessoa', false, () => getDocs(collection(db, 'users', mari, 'notifications')));
+const mariPost = (await getDocs(query(collection(db, 'posts'), where('authorId', '==', mari), where('visibility', '==', 'public'),
+  where('isReply', '==', false), limit(1)))).docs[0];
+const myReply = newPost();
+{
+  const b = writeBatch(db);
+  b.set(myReply, basePost(uid, snap, { isReply: true, parentId: mariPost.id, gameSlug: mariPost.data().gameSlug,
+    communityId: mariPost.data().communityId, communityName: mariPost.data().communityName }));
+  b.update(mariPost.ref, { replyCount: increment(1) });
+  await b.commit();
+}
+await expect('notificar resposta que existe de verdade', true, () =>
+  setDoc(doc(db, 'users', mari, 'notifications', `reply_${myReply.id}`),
+    notif('REPLY', { postId: mariPost.id, replyId: myReply.id, text: 'teste' })));
+await expect('notificar resposta inventada', false, () =>
+  setDoc(doc(db, 'users', mari, 'notifications', `reply_${mariPost.id}`),
+    notif('REPLY', { postId: mariPost.id, replyId: mariPost.id })));
+
+// ---- chat ----
+const [a1, a2] = [uid, gui].sort();
+const dmId = `dm_${a1}_${a2}`;
+const dm = { type: 'DM', name: null, members: [a1, a2], createdBy: uid, createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(), lastMessage: null, readAt: {} };
+await expect('criar conversa individual com id fora do padrão', false, () => setDoc(doc(db, 'chats', `dm_qualquer`), dm));
+if (!(await getDoc(doc(db, 'chats', dmId))).exists()) {
+  await expect('abrir conversa individual', true, () => setDoc(doc(db, 'chats', dmId), dm));
+}
+const sendMsg = (cid, sender = snap) => {
+  const m = doc(collection(db, 'chats', cid, 'messages'));
+  const b = writeBatch(db);
+  b.set(m, { senderId: uid, sender, text: 'oi', createdAt: serverTimestamp() });
+  b.update(doc(db, 'chats', cid), {
+    lastMessage: { id: m.id, text: 'oi', senderId: uid, senderName: snap.name, at: serverTimestamp() },
+    updatedAt: serverTimestamp(), [`readAt.${uid}`]: serverTimestamp(),
+  });
+  return b.commit();
+};
+await expect('mandar mensagem na própria conversa', true, () => sendMsg(dmId));
+await expect('mandar mensagem com nome de outra pessoa', false, () => sendMsg(dmId, { ...snap, name: 'Outra Pessoa' }));
+const groupRef = doc(collection(db, 'chats'));
+await expect('criar grupo', true, () => setDoc(groupRef, {
+  type: 'GROUP', name: 'Grupo de teste', members: [uid, mari], createdBy: uid, createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(), lastMessage: null, readAt: {},
+}));
+await expect('criar grupo com 21 pessoas', false, () => setDoc(doc(collection(db, 'chats')), {
+  type: 'GROUP', name: 'Lotado', members: [uid, ...Array.from({ length: 20 }, (_, i) => `x${i}`)], createdBy: uid,
+  createdAt: serverTimestamp(), updatedAt: serverTimestamp(), lastMessage: null, readAt: {},
+}));
+
+// ---- Mari: dona das notificações, membro do grupo (mas não dona) ----
+({ uid, snap } = await login('mari_coop'));
+await expect('ler as próprias notificações', true, () => getDocs(collection(db, 'users', uid, 'notifications')));
+await expect('marcar notificação como lida', true, () =>
+  updateDoc(doc(db, 'users', uid, 'notifications', `reply_${myReply.id}`), { read: true }));
+await expect('ler a conversa individual dos outros', false, () => getDocs(collection(db, 'chats', dmId, 'messages')));
+await expect('mandar mensagem numa conversa dos outros', false, () => sendMsg(dmId));
+await expect('renomear grupo sem ser dona', false, () => updateDoc(groupRef, { name: 'Hackeado' }));
+await expect('se colocar de dona do grupo', false, () => updateDoc(groupRef, { createdBy: uid }));
+await expect('mandar mensagem no grupo', true, () => sendMsg(groupRef.id));
+await expect('sair do grupo', true, async () => {
+  const g = (await getDoc(groupRef)).data();
+  await updateDoc(groupRef, { members: g.members.filter((m) => m !== uid) });
+});
+await expect('ler o grupo depois de sair', false, () => getDocs(collection(db, 'chats', groupRef.id, 'messages')));
+
 // ---- Thaís: é membro do grupo privado ----
 ({ uid, snap } = await login('thai_noturna'));
 await expect('membro lê posts do grupo privado', true, () =>
@@ -131,7 +204,11 @@ for (const h of ['duducasual', 'thai_noturna']) {
   await login(h);
   for (const r of created) {
     const d = await getDoc(r).catch(() => null);
-    if (d?.exists() && d.data().authorId === auth.currentUser.uid) await deleteDoc(r);
+    if (!d?.exists() || d.data().authorId !== auth.currentUser.uid) continue;
+    const b = writeBatch(db);
+    if (d.data().isReply) b.update(doc(db, 'posts', d.data().parentId), { replyCount: increment(-1) });
+    b.delete(r);
+    await b.commit();
   }
 }
 
