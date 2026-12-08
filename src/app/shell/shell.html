@@ -1,0 +1,90 @@
+@let me = auth.me();
+<div class="layout">
+  <aside class="left">
+    <a routerLink="/" class="brand" aria-label="AQYRO, início"><app-logo /></a>
+    <nav>
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: item.exact }" class="nav-item">
+          <svg viewBox="0 0 24 24"><path [attr.d]="item.icon" /></svg>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+      @if (me) {
+        <a [routerLink]="['/u', me.handle]" routerLinkActive="on" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" /></svg>
+          <span>Perfil</span>
+        </a>
+      }
+      <a routerLink="/configuracoes" routerLinkActive="on" class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.2-1.3L14.4 3h-4l-.4 2.4a7.5 7.5 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7.5 7.5 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3z" /></svg>
+        <span>Configurações</span>
+      </a>
+    </nav>
+
+    @if (me) {
+      <div class="me-card">
+        <app-avatar [name]="me.name" [src]="me.avatarUrl" [size]="38" />
+        <div class="me-text">
+          <strong>{{ me.name }}</strong>
+          <span class="muted small mono">&#64;{{ me.handle }}</span>
+        </div>
+        <button class="btn ghost sm" (click)="auth.logout()" title="Sair">Sair</button>
+      </div>
+    }
+  </aside>
+
+  <main class="center">
+    <router-outlet />
+  </main>
+
+  <aside class="right">
+    @if (myCommunities().length) {
+      <section class="card panel">
+        <h3>Suas comunidades</h3>
+        @for (c of myCommunities().slice(0, 6); track c.slug) {
+          <a class="side-row" [routerLink]="['/c', c.slug]">
+            <span class="c-icon" [style.background]="c.game?.color ?? '#ff5a1f'">{{ c.name[0] }}</span>
+            <span class="side-text"><strong>{{ c.name }}</strong>
+              <span class="muted small mono">{{ c.memberCount }} {{ c.memberCount === 1 ? 'membro' : 'membros' }} @if (c.privacy === 'PRIVATE') { · privado }</span></span>
+          </a>
+        }
+        <a routerLink="/comunidades" class="link small more">Ver todas</a>
+      </section>
+    }
+
+    @if (suggestions().length) {
+      <section class="card panel">
+        <h3>Quem seguir</h3>
+        @for (s of suggestions(); track s.user.handle) {
+          <div class="side-row">
+            <a [routerLink]="['/u', s.user.handle]"><app-avatar [name]="s.user.name" [src]="s.user.avatarUrl" [size]="38" /></a>
+            <a class="side-text" [routerLink]="['/u', s.user.handle]">
+              <strong>{{ s.user.name }} <app-user-tags [user]="s.user" /></strong>
+              <span class="muted small mono">&#64;{{ s.user.handle }}</span>
+            </a>
+            @if (followed().has(s.user.handle)) {
+              <span class="muted small">Seguindo</span>
+            } @else {
+              <button class="btn sm" (click)="follow(s.user.handle)">Seguir</button>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <p class="foot muted small">AQYRO · feito por gamer, pra gamer</p>
+  </aside>
+
+  <nav class="bottom-nav">
+    @for (item of nav; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: item.exact }" [attr.aria-label]="item.label">
+        <svg viewBox="0 0 24 24"><path [attr.d]="item.icon" /></svg>
+      </a>
+    }
+    @if (me) {
+      <a [routerLink]="['/u', me.handle]" routerLinkActive="on" aria-label="Perfil">
+        <app-avatar [name]="me.name" [src]="me.avatarUrl" [size]="26" />
+      </a>
+    }
+  </nav>
+</div>

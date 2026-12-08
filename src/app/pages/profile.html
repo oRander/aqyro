@@ -1,0 +1,117 @@
+@if (profile(); as p) {
+  <header class="page-head">
+    <div class="title-row">
+      <div><h2>{{ p.user.name }}</h2><span class="muted small">{{ p.posts }} {{ p.posts === 1 ? 'post' : 'posts' }}</span></div>
+    </div>
+  </header>
+
+  <section class="cover" [class.inf]="p.user.accountType === 'INFLUENCER'" [class.com]="p.user.accountType === 'COMMERCIAL'"></section>
+  <section class="head">
+    <div class="row top">
+      <app-avatar class="big" [name]="p.user.name" [src]="p.user.avatarUrl" [size]="112" />
+      <span class="spacer"></span>
+      @if (p.me) {
+        <a class="btn" routerLink="/configuracoes">Editar perfil</a>
+      } @else {
+        @if (canRate()) {
+          <button class="btn" (click)="rateOpen.set(!rateOpen())">{{ p.myRating ? 'Editar avaliação' : 'Avaliar' }}</button>
+        }
+        <button class="btn" [class.primary]="!p.followedByMe" [class.following]="p.followedByMe" (click)="toggleFollow()">
+          {{ p.followedByMe ? 'Seguindo' : 'Seguir' }}
+        </button>
+      }
+    </div>
+
+    <div>
+      <h1 class="name">{{ p.user.name }} <app-user-tags [user]="p.user" /></h1>
+      <span class="muted">&#64;{{ p.user.handle }}</span>
+    </div>
+
+    @if (p.user.category === 'BETTING') {
+      <p class="adult">🔞 Conteúdo de apostas, proibido para menores de 18 anos. Aposte com responsabilidade.</p>
+    }
+
+    @if (p.bio) { <p class="bio">{{ p.bio }}</p> }
+
+    <div class="chips">
+      @if (p.lookingForTeam) { <span class="chip green">Procurando time</span> }
+      @if (p.user.accountType === 'PLAYER') { <span class="chip cyan">{{ style() }}</span> }
+      @for (b of badges(); track b) { <span class="chip accent">✦ {{ b }}</span> }
+    </div>
+
+    @if (p.twitch || youtubeUrl() || website()) {
+      <div class="links">
+        @if (p.twitch) { <a class="link" [href]="'https://twitch.tv/' + p.twitch" target="_blank" rel="noopener">Twitch: {{ p.twitch }}</a> }
+        @if (youtubeUrl()) { <a class="link" [href]="youtubeUrl()" target="_blank" rel="noopener">YouTube: {{ p.youtube }}</a> }
+        @if (website()) { <a class="link" [href]="website()" target="_blank" rel="noopener nofollow">{{ website() }}</a> }
+      </div>
+    }
+
+    @if (p.games.length) {
+      <div class="chips">@for (g of p.games; track g.slug) { <app-game-chip [game]="g" [full]="true" /> }</div>
+    }
+
+    <div class="row stats small">
+      <span><strong>{{ p.following }}</strong> <span class="muted">seguindo</span></span>
+      <span><strong>{{ p.followers }}</strong> <span class="muted">seguidores</span></span>
+      <span class="muted">Entrou em {{ p.createdAt | date: 'MMMM yyyy' }}</span>
+    </div>
+  </section>
+
+  @if (rateOpen()) {
+    <section class="section rate">
+      <h3>Como é jogar com {{ p.user.name }}?</h3>
+      <p class="muted small">Avalie de 1 a 5. Sua avaliação aparece no perfil com o seu nome.</p>
+      <div class="criteria">
+        @for (c of criteria; track c.key) {
+          <div class="crit">
+            <span>{{ c.label }}</span>
+            <app-stars-input [value]="form()[c.key]" (valueChange)="setScore(c.key, $event)" [label]="c.label" />
+          </div>
+        }
+      </div>
+      <textarea class="input" rows="2" maxlength="200" placeholder="Comentário (opcional)"
+                [ngModel]="comment()" (ngModelChange)="comment.set($event)"></textarea>
+      <div class="row">
+        @if (p.myRating) { <button class="btn ghost danger sm" (click)="removeRating()">Remover avaliação</button> }
+        <span class="spacer"></span>
+        <button class="btn ghost sm" (click)="rateOpen.set(false)">Cancelar</button>
+        <button class="btn primary sm" [disabled]="!formComplete() || saving()" (click)="submitRating()">Salvar avaliação</button>
+      </div>
+    </section>
+  }
+
+  <nav class="tabs">
+    <button class="tab" [class.on]="tab() === 'posts'" (click)="tab.set('posts')">Posts</button>
+    @if (p.user.accountType !== 'COMMERCIAL') {
+      <button class="tab" [class.on]="tab() === 'ratings'" (click)="tab.set('ratings')">
+        Avaliações @if (p.ratings.count) { <span class="chip">{{ p.ratings.count }}</span> }
+      </button>
+    }
+  </nav>
+
+  @if (tab() === 'ratings') {
+    <section class="section"><app-rating-summary [summary]="p.ratings" /></section>
+    @for (r of ratings(); track r.rater.handle) {
+      <article class="review">
+        <a [routerLink]="['/u', r.rater.handle]"><app-avatar [name]="r.rater.name" [src]="r.rater.avatarUrl" [size]="36" /></a>
+        <div class="grow">
+          <div class="row small">
+            <a [routerLink]="['/u', r.rater.handle]"><strong>{{ r.rater.name }}</strong></a>
+            <span class="muted">&#64;{{ r.rater.handle }} · {{ r.updatedAt | timeAgo }}</span>
+          </div>
+          <div class="scores small">
+            @for (c of criteria; track c.key) { <span>{{ c.label }} <strong>{{ r[c.key] }}</strong></span> }
+          </div>
+          @if (r.comment) { <p class="comment">“{{ r.comment }}”</p> }
+        </div>
+      </article>
+    }
+  } @else {
+    <app-feed-list [loader]="loader()" [emptyText]="p.me ? 'Você ainda não postou nada.' : 'Nenhum post ainda.'" />
+  }
+} @else if (error()) {
+  <div class="empty"><h3>Perfil não encontrado</h3><p>{{ error() }}</p></div>
+} @else {
+  <div class="spinner"></div>
+}

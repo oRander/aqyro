@@ -1,0 +1,222 @@
+rules_version = '2';
+
+// AQYRO roda no plano gratuito (Spark), sem Cloud Functions.
+// Por isso toda a segurança fica aqui: o app web fala direto com o Firestore
+// e estas regras garantem quem pode ler e gravar o quê.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function userDoc(uid) { return get(/databases/$(database)/documents/users/$(uid)); }
+    function isMember(cid) { return exists(/databases/$(database)/documents/communities/$(cid)/members/$(me())); }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function optStr(v, max) { return v == null || str(v, max); }
+
+    // O "retrato" do autor gravado em posts, avaliações e membros precisa bater com o perfil real:
+    // ninguém consegue postar com o nome, @ ou selo de verificado de outra pessoa.
+    function snapshotOk(s) {
+      let u = userDoc(me()).data;
+      return s.keys().hasOnly(['uid', 'handle', 'name', 'avatarUrl', 'accountType', 'category', 'verified'])
+        && s.uid == me() && s.handle == u.handle && s.name == u.name && s.avatarUrl == u.avatarUrl
+        && s.accountType == u.accountType && s.category == u.category && s.verified == u.verified;
+    }
+
+    // ---------- @ únicos ----------
+    // handles/{handle em minúsculas} = { uid }. Reservar um @ é criar esse documento.
+    match /handles/{handle} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == me()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && handle.matches('^[a-z0-9_]{3,20}$')
+        && !(handle in ['admin', 'aqyro', 'api', 'suporte', 'support', 'login', 'root']);
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    // ---------- perfis ----------
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && uid == me() && validUser(request.resource.data)
+        // verificado só muda pelo console (admin); trocar de tipo de conta tira o selo
+        && (resource == null
+              ? request.resource.data.verified == false
+              : (request.resource.data.verified == resource.data.verified
+                 || (request.resource.data.verified == false && request.resource.data.accountType != resource.data.accountType)))
+        && (resource == null || request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    function validUser(d) {
+      return d.keys().hasOnly(['handle', 'handleLower', 'name', 'email', 'avatarUrl', 'bio', 'accountType', 'category',
+                               'playStyle', 'lookingForTeam', 'website', 'twitch', 'youtube', 'verified', 'onboarded',
+                               'games', 'createdAt'])
+        && str(d.handle, 20) && d.handleLower == d.handle.lower()
+        && getAfter(/databases/$(database)/documents/handles/$(d.handleLower)).data.uid == request.auth.uid
+        && str(d.name, 60) && d.name.size() > 0
+        && optStr(d.bio, 300) && optStr(d.website, 200) && optStr(d.twitch, 100) && optStr(d.youtube, 100)
+        && optStr(d.avatarUrl, 500) && optStr(d.email, 200)
+        && d.accountType in ['PLAYER', 'INFLUENCER', 'COMMERCIAL']
+        && (d.accountType == 'PLAYER' ? d.category == null
+            : d.accountType == 'INFLUENCER' ? d.category in ['PRO_PLAYER', 'STREAMER', 'CONTENT_CREATOR']
+            : d.category in ['NEWS', 'SKIN_STORE', 'BETTING', 'ESPORTS_TEAM', 'STORE'])
+        && d.playStyle in ['CASUAL', 'COMPETITIVE', 'BOTH']
+        && d.lookingForTeam is bool && (d.accountType == 'PLAYER' || d.lookingForTeam == false)
+        && d.verified is bool && d.onboarded == true
+        && d.games is list && d.games.size() <= 12
+        && d.createdAt is timestamp;
+    }
+
+    // ---------- seguir ----------
+    // id = "{quem segue}_{quem é seguido}", para não duplicar.
+    match /follows/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['followerId', 'followedId', 'createdAt'])
+        && request.resource.data.followerId == me()
+        && request.resource.data.followedId != me()
+        && id == me() + '_' + request.resource.data.followedId
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.followedId))
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && resource.data.followerId == me();
+    }
+
+    // ---------- avaliações ----------
+    // id = "{quem avalia}_{quem é avaliado}": uma avaliação por pessoa, que pode ser editada.
+    match /ratings/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && validRating(request.resource.data)
+        && id == me() + '_' + request.resource.data.ratedId
+        && (resource == null || resource.data.ratedId == request.resource.data.ratedId);
+      allow delete: if signedIn() && resource.data.raterId == me();
+    }
+
+    function score(v) { return v is int && v >= 1 && v <= 5; }
+    function validRating(d) {
+      return d.keys().hasOnly(['raterId', 'ratedId', 'rater', 'chill', 'teaching', 'skill', 'communication', 'comment', 'updatedAt'])
+        && d.raterId == me() && d.ratedId != me()
+        && userDoc(d.ratedId).data.accountType != 'COMMERCIAL'
+        && snapshotOk(d.rater)
+        && score(d.chill) && score(d.teaching) && score(d.skill) && score(d.communication)
+        && optStr(d.comment, 200)
+        && d.updatedAt == request.time;
+    }
+
+    // ---------- posts ----------
+    // visibility = 'public' (fora de comunidade ou em comunidade pública) ou 'private' (grupo privado).
+    match /posts/{postId} {
+      allow read: if signedIn()
+        && (resource.data.visibility == 'public' || isMember(resource.data.communityId));
+
+      allow create: if signedIn() && validNewPost(request.resource.data);
+
+      // Curtir/descurtir: só mexe em likedBy, e só com o próprio uid.
+      // Responder: o contador de respostas sobe ou desce de 1 em 1.
+      allow update: if signedIn() && (likeOnly() || replyCountOnly());
+
+      // Apaga o próprio post; quem criou a comunidade modera; o dono de um post apaga as respostas dele.
+      allow delete: if signedIn() && (
+        resource.data.authorId == me()
+        || (resource.data.communityId != null
+            && get(/databases/$(database)/documents/communities/$(resource.data.communityId)).data.ownerId == me())
+        || (resource.data.isReply && get(/databases/$(database)/documents/posts/$(resource.data.parentId)).data.authorId == me())
+      );
+    }
+
+    function likeOnly() {
+      let before = resource.data.likedBy.toSet();
+      let after = request.resource.data.likedBy.toSet();
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy'])
+        && request.resource.data.likedBy.size() == after.size()
+        && ((after.difference(before) == [me()].toSet() && before.difference(after).size() == 0)
+            || (before.difference(after) == [me()].toSet() && after.difference(before).size() == 0));
+    }
+
+    function replyCountOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyCount'])
+        && (request.resource.data.replyCount == resource.data.replyCount + 1
+            || request.resource.data.replyCount == resource.data.replyCount - 1)
+        && request.resource.data.replyCount >= 0;
+    }
+
+    function validNewPost(d) {
+      return d.keys().hasOnly(['authorId', 'author', 'content', 'gameSlug', 'communityId', 'communityName', 'visibility',
+                               'isReply', 'parentId', 'kind', 'lfgSlots', 'lfgMode', 'likedBy', 'replyCount', 'createdAt'])
+        && d.authorId == me() && snapshotOk(d.author)
+        && str(d.content, 500) && d.content.size() > 0
+        && optStr(d.gameSlug, 40) && optStr(d.communityName, 60)
+        && d.likedBy == [] && d.replyCount == 0 && d.createdAt == request.time
+        && d.kind in ['POST', 'LFG']
+        && (d.kind == 'POST'
+              ? d.lfgSlots == null && d.lfgMode == null
+              : d.gameSlug != null && d.lfgSlots is int && d.lfgSlots >= 1 && d.lfgSlots <= 10 && optStr(d.lfgMode, 40))
+        && (d.communityId == null
+              ? d.visibility == 'public' && d.communityName == null
+              : isMember(d.communityId)
+                && d.visibility == (get(/databases/$(database)/documents/communities/$(d.communityId)).data.privacy == 'PUBLIC' ? 'public' : 'private'))
+        && (d.isReply == false
+              ? d.parentId == null
+              : d.isReply == true && d.kind == 'POST'
+                && getAfter(/databases/$(database)/documents/posts/$(d.parentId)).data.replyCount
+                   == get(/databases/$(database)/documents/posts/$(d.parentId)).data.replyCount + 1
+                && get(/databases/$(database)/documents/posts/$(d.parentId)).data.communityId == d.communityId);
+    }
+
+    // ---------- comunidades ----------
+    // O id é o slug. Grupo privado ganha sufixo aleatório: quem tem o link pode entrar (funciona como convite).
+    match /communities/{cid} {
+      allow get: if signedIn();
+      allow list: if signedIn() && (resource.data.privacy == 'PUBLIC' || isMember(cid));
+
+      allow create: if signedIn() && validCommunity(request.resource.data)
+        && request.resource.data.ownerId == me() && snapshotOk(request.resource.data.owner)
+        && request.resource.data.memberCount == 1 && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/communities/$(cid)/members/$(me())).data.role == 'OWNER'
+        && cid.matches('^[a-z0-9-]{3,50}$');
+
+      // O dono edita nome/descrição; qualquer um mexe no contador ao entrar ou sair (validado pelo membro criado/apagado).
+      allow update: if signedIn() && (
+        (resource.data.ownerId == me()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'description'])
+          && validCommunity(request.resource.data))
+        || memberCountOnly(cid)
+      );
+
+      match /members/{uid} {
+        allow read: if signedIn() && (get(/databases/$(database)/documents/communities/$(cid)).data.privacy == 'PUBLIC'
+                                      || isMember(cid) || uid == me());
+        allow create: if signedIn() && uid == me()
+          && request.resource.data.keys().hasOnly(['uid', 'communityId', 'role', 'user', 'joinedAt'])
+          && request.resource.data.uid == me() && request.resource.data.communityId == cid
+          && snapshotOk(request.resource.data.user) && request.resource.data.joinedAt == request.time
+          && (request.resource.data.role == 'MEMBER'
+                ? getAfter(/databases/$(database)/documents/communities/$(cid)).data.memberCount
+                  == get(/databases/$(database)/documents/communities/$(cid)).data.memberCount + 1
+                : request.resource.data.role == 'OWNER'
+                  && !exists(/databases/$(database)/documents/communities/$(cid))
+                  && getAfter(/databases/$(database)/documents/communities/$(cid)).data.ownerId == me());
+        allow delete: if signedIn() && uid == me() && resource.data.role != 'OWNER'
+          && getAfter(/databases/$(database)/documents/communities/$(cid)).data.memberCount
+             == get(/databases/$(database)/documents/communities/$(cid)).data.memberCount - 1;
+      }
+    }
+
+    function memberCountOnly(cid) {
+      let member = /databases/$(database)/documents/communities/$(cid)/members/$(request.auth.uid);
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+        && ((request.resource.data.memberCount == resource.data.memberCount + 1 && !exists(member) && existsAfter(member))
+            || (request.resource.data.memberCount == resource.data.memberCount - 1 && exists(member) && !existsAfter(member)));
+    }
+
+    function validCommunity(d) {
+      return d.keys().hasOnly(['name', 'description', 'kind', 'privacy', 'gameSlug', 'ownerId', 'owner', 'memberCount', 'createdAt'])
+        && str(d.name, 60) && d.name.size() >= 3 && optStr(d.description, 400)
+        && d.kind in ['GAME', 'GROUP'] && d.privacy in ['PUBLIC', 'PRIVATE']
+        && optStr(d.gameSlug, 40) && (d.kind == 'GROUP' || d.gameSlug != null);
+    }
+
+    // "Minhas comunidades": busca em todos os /members onde uid == eu.
+    match /{path=**}/members/{memberId} {
+      allow read: if signedIn() && resource.data.uid == me();
+    }
+  }
+}
