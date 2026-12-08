@@ -11,8 +11,8 @@ import { AddGame } from '../shared/add-game';
   template: `
     <header class="page-head"><div class="title-row"><h1>Jogos</h1></div></header>
     <div class="section intro">
-      <p class="muted">Do simulador de fazenda ao terror coop. Se o seu jogo não está aqui, adiciona e chama alguém.</p>
-      <input class="input" placeholder="Buscar jogo (ex.: Ranch Simulator)" [value]="q()" (input)="q.set($any($event.target).value)" aria-label="Buscar jogo" />
+      <p class="muted">Todo jogo cabe aqui. Se o seu não está na lista, adiciona e chama alguém.</p>
+      <input class="input" placeholder="Buscar jogo" [value]="q()" (input)="q.set($any($event.target).value)" aria-label="Buscar jogo" />
     </div>
     <div class="grid">
       @for (g of filtered(); track g.slug) {

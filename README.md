@@ -1,13 +1,13 @@
 # AQYRO
 
-Rede social pra quem joga o que ninguém joga. Comprou Ranch Simulator e nenhum amigo tem? Aqui você acha alguém pra jogar junto: coop de fazenda, terror de madrugada, simulador de caminhão, sobrevivência. O foco não é ranqueada, é companhia.
+Rede social de quem joga. Do jogo que todo mundo joga àquele que só você comprou: aqui você acha alguém pra jogar junto, entra em comunidades e descobre quem é gente boa de jogar.
 
-- **Catálogo aberto:** vem com jogos coop, indies e simuladores, e qualquer pessoa adiciona o jogo que estiver faltando
+- **Catálogo aberto:** vem com os jogos mais populares e vários coop e indies, e qualquer pessoa adiciona o jogo que estiver faltando
 - **Feed com abas:** *Para você*, *Seguindo*, *Bora jogar* e uma aba para cada jogo seu
 - **Bora jogar:** post chamando gente, com quantas pessoas, quando e onde (PC, console, horário) e botão "Eu topo"
 - **Comunidades:** abertas por jogo ou grupos de amigos privados, que funcionam com link de convite
 - **Reputação:** jogadores se avaliam de 1 a 5 em *É de boa*, *Ensina bem*, *Joga bem* e *Comunicativo*. Média de 4 ou mais vira selo no perfil
-- **Perfis:** jogador (sem pressa, gosto de desafio ou depende do dia; procurando parceiro), influenciador (streamer, criador, pro player) e comercial (notícias, lojas, apostas com aviso de +18)
+- **Perfis:** jogador (casual, competitivo ou depende do dia; procurando parceiro), influenciador (streamer, criador, pro player) e comercial (notícias, lojas, apostas com aviso de +18)
 - **Busca de jogadores** por jogo, estilo, tipo de perfil e quem procura parceiro
 
 ## Stack: 100% Firebase, no plano gratuito

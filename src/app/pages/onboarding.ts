@@ -65,7 +65,7 @@ import { Logo } from '../shell/logo';
 
         <fieldset>
           <legend>Seus jogos <span class="muted small">({{ selectedGames().size }}/12)</span></legend>
-          <p class="hint">Cada jogo vira uma aba no seu feed. Pode ser aquele que ninguém do seu grupo tem.</p>
+          <p class="hint">Cada jogo vira uma aba no seu feed. Qualquer jogo: se não estiver na lista, é só adicionar.</p>
           <input class="input" placeholder="Buscar jogo" [value]="gameQuery()" (input)="gameQuery.set($any($event.target).value)" aria-label="Buscar jogo" />
           <div class="chips">
             @for (g of shownGames(); track g.slug) {

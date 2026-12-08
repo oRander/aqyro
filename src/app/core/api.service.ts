@@ -41,8 +41,15 @@ function loadCatalog(): Promise<void> {
   return catalog;
 }
 
+/** Aceita também documentos incompletos (ex.: criados à mão no console), preenchendo o que falta. */
 function toGame(slug: string, d: DocumentData): Game {
-  return { slug, name: d['name'], shortName: d['shortName'], genre: d['genre'], color: d['color'] };
+  const name = typeof d['name'] === 'string' && d['name'].trim() ? d['name'].trim() : slug;
+  return {
+    slug, name,
+    shortName: typeof d['shortName'] === 'string' && d['shortName'] ? d['shortName'] : shortNameOf(name),
+    genre: typeof d['genre'] === 'string' ? d['genre'] : 'Outro',
+    color: typeof d['color'] === 'string' && /^#[0-9a-f]{6}$/i.test(d['color']) ? d['color'] : GAME_COLORS[GAME_COLORS.length - 1],
+  };
 }
 
 /** Promessa vira Observable "preguiçoso" (só executa no subscribe), com o catálogo de jogos já carregado. */

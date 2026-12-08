@@ -45,18 +45,18 @@ const snap = (h) => {
   return { uid: u.uid, handle: u.handle, name: u.name, avatarUrl: u.avatarUrl, accountType: u.accountType, category: u.category, verified: u.verified };
 };
 
-await user('bia_fazenda', 'Bia', 'PLAYER', null, 'CASUAL', true,
-  'Jogo de fazenda é minha terapia. Comprei Ranch Simulator e ninguém do meu grupo tem, me chama!',
-  ['ranch-simulator', 'stardew-valley', 'farming-simulator-25']);
+await user('bia_play', 'Bia', 'PLAYER', null, 'CASUAL', true,
+  'Jogo de tudo um pouco: da ranqueada à fazendinha. Me chama!',
+  ['valorant', 'ranch-simulator', 'stardew-valley']);
 await user('duducasual', 'Dudu', 'PLAYER', null, 'CASUAL', false,
-  'Jogo pra relaxar depois do trampo. Construção, sobrevivência e jangada.', ['raft', 'grounded', 'minecraft']);
+  'Jogo pra relaxar depois do trampo. Construção, sobrevivência e jangada.', ['minecraft', 'raft', 'ea-fc']);
 await user('mari_coop', 'Mari', 'PLAYER', null, 'BOTH', false,
   'Adoro ensinar quem tá começando. Deep Rock é meu lugar feliz. Rock and Stone!', ['deep-rock-galactic', 'it-takes-two', 'overcooked-2']);
 await user('guiferraz', 'Gui Ferraz', 'PLAYER', null, 'COMPETITIVE', true,
   'Gosto de jogo difícil e longo. Procurando gente paciente pra Project Zomboid e Barotrauma.',
-  ['project-zomboid', 'barotrauma', 'dont-starve-together']);
+  ['lol', 'project-zomboid', 'barotrauma']);
 await user('thai_noturna', 'Thaís', 'PLAYER', null, 'BOTH', true,
-  'Terror coop depois da meia-noite. Grito muito, mas sou boa de equipe.', ['phasmophobia', 'lethal-company', 'sea-of-thieves']);
+  'Terror coop depois da meia-noite. Grito muito, mas sou boa de equipe.', ['phasmophobia', 'lethal-company', 'fortnite']);
 await user('lunavex', 'Luna Vex', 'INFLUENCER', 'STREAMER', 'CASUAL', false,
   'Live de jogo coop esquisito com os inscritos. Seg a sex, 21h.', ['lethal-company', 'phasmophobia', 'core-keeper'],
   { twitch: 'lunavex', verified: true });
@@ -76,11 +76,11 @@ await user('arenabet', 'Arena Bet', 'COMMERCIAL', 'BETTING', 'CASUAL', false,
 
 // quem segue quem
 const follows = {
-  bia_fazenda: ['nandaplays', 'duducasual', 'pixelnews', 'thai_noturna'],
-  duducasual: ['nandaplays', 'mari_coop', 'bia_fazenda'],
+  bia_play: ['nandaplays', 'duducasual', 'pixelnews', 'thai_noturna'],
+  duducasual: ['nandaplays', 'mari_coop', 'bia_play'],
   mari_coop: ['guiferraz', 'duducasual', 'pixelnews'],
   guiferraz: ['mari_coop', 'kaio_trem'],
-  thai_noturna: ['lunavex', 'bia_fazenda', 'cantinhoindie'],
+  thai_noturna: ['lunavex', 'bia_play', 'cantinhoindie'],
   lunavex: ['thai_noturna', 'pixelnews'],
 };
 for (const [from, list] of Object.entries(follows)) {
@@ -108,15 +108,15 @@ async function community(slug, name, gameSlug, kind, privacy, owner, description
   return communities[slug];
 }
 
-const fazenda = await community('fazendeiros-virtuais', 'Fazendeiros Virtuais', 'ranch-simulator', 'GAME', 'PUBLIC', 'bia_fazenda',
+const fazenda = await community('fazendeiros-virtuais', 'Fazendeiros Virtuais', 'ranch-simulator', 'GAME', 'PUBLIC', 'bia_play',
   'Ranch Simulator, Stardew, Farming Sim: quem curte uma fazendinha, chega mais.', ['duducasual', 'nandaplays']);
 const terror = await community('terror-coop', 'Terror Coop de Madrugada', 'phasmophobia', 'GAME', 'PUBLIC', 'lunavex',
-  'Phasmophobia, Lethal Company e qualquer jogo que dê medo em grupo.', ['thai_noturna', 'bia_fazenda', 'pixelnews']);
+  'Phasmophobia, Lethal Company e qualquer jogo que dê medo em grupo.', ['thai_noturna', 'bia_play', 'pixelnews']);
 const drg = await community('deep-rock-br', 'Deep Rock Galactic BR', 'deep-rock-galactic', 'GAME', 'PUBLIC', 'mari_coop',
   'Anões, cavernas e cerveja espacial. Iniciante é sempre bem-vindo.', ['guiferraz', 'thai_noturna', 'cantinhoindie']);
 const comboio = await community('comboio-br', 'Comboio BR', 'euro-truck-simulator-2', 'GAME', 'PUBLIC', 'nandaplays',
   'Comboios de Euro Truck aos domingos. Respeita a faixa, motorista.', ['duducasual']);
-const squad = await community('squad-da-madrugada-x7k2pq9m', 'Squad da Madrugada', 'lethal-company', 'GROUP', 'PRIVATE', 'bia_fazenda',
+const squad = await community('squad-da-madrugada-x7k2pq9m', 'Squad da Madrugada', 'lethal-company', 'GROUP', 'PRIVATE', 'bia_play',
   'Grupo fechado dos amigos. Terror coop depois da meia-noite.', ['thai_noturna', 'lunavex']);
 
 // posts
@@ -161,10 +161,14 @@ await post('guiferraz', 'Dia 34 no Project Zomboid e ainda vivo. Procuro gente p
 await post('arenabet', 'Bolão do torneio comunitário de speedrun de Terraria. Proibido para menores de 18. Aposte com responsabilidade.', 'terraria', null);
 await post('thai_noturna', 'Grupo pra Phasmophobia de madrugada, só precisa ter mic e coragem (ou não).', 'phasmophobia', terror, { slots: 2, mode: 'PC · depois da 0h' });
 await post('nandaplays', 'Comboio de Euro Truck no domingo às 15h! Saída de Lisboa, chegada em Berlim. Bora?', 'euro-truck-simulator-2', comboio, { slots: 5, mode: 'Domingo · 15h' });
-await post('bia_fazenda', 'Como vocês organizam o rancho no começo? Sempre me perco com tanta cerca.', 'ranch-simulator', fazenda);
+await post('bia_play', 'Como vocês organizam o rancho no começo? Sempre me perco com tanta cerca.', 'ranch-simulator', fazenda);
 await post('thai_noturna', 'Hoje meia-noite tem Lethal Company, não esquece o mic.', 'lethal-company', squad);
+await post('guiferraz', 'Alguém pra duo no LoL à noite? Prata, sem tilt, só quero subir na paz.', 'lol', null, { slots: 1, mode: 'Ranqueada · noite' });
+await post('duducasual', 'Fechando time pra pelada de EA FC no sábado, quem chega?', 'ea-fc', null, { slots: 3, mode: 'Console · sábado' });
+await post('thai_noturna', 'Fortnite no modo criativo com a galera hoje, sem pressão nenhuma.', 'fortnite', null);
+await post('bia_play', 'Subi de elo no Valorant ontem com um duo que achei aqui. Valeu, AQYRO!', 'valorant', null);
 await post('duducasual', 'Alguém joga Grounded? Comecei sozinho e a primeira aranha me traumatizou.', 'grounded', null);
-const lfg1 = await post('bia_fazenda', 'Comprei Ranch Simulator e ninguém do meu grupo tem. Alguém pra começar um rancho do zero comigo? Sou bem iniciante, joga quem quiser.', 'ranch-simulator', null, { slots: 1, mode: 'PC · à noite' });
+const lfg1 = await post('bia_play', 'Comprei Ranch Simulator e ninguém do meu grupo tem. Alguém pra começar um rancho do zero comigo? Sou bem iniciante, joga quem quiser.', 'ranch-simulator', null, { slots: 1, mode: 'PC · à noite' });
 
 await reply(p1, 'duducasual', 'Salvou meu fim de semana, valeu!', 12);
 await reply(p1, 'mari_coop', 'Faltou Deep Rock nessa lista hein', 19);
@@ -185,11 +189,11 @@ async function rate(rater, rated, chill, teaching, skill, communication, comment
     updatedAt: ts(now - 2 * 24 * 3600 * 1000),
   });
 }
-await rate('thai_noturna', 'bia_fazenda', 5, 4, 3, 5, 'Paciência infinita, jogamos 4h e nem vi passar.');
-await rate('nandaplays', 'bia_fazenda', 5, 4, 4, 4);
+await rate('thai_noturna', 'bia_play', 5, 4, 3, 5, 'Paciência infinita, jogamos 4h e nem vi passar.');
+await rate('nandaplays', 'bia_play', 5, 4, 4, 4);
 await rate('guiferraz', 'mari_coop', 5, 5, 5, 5, 'Me ensinou Deep Rock do zero sem perder a paciência.');
 await rate('thai_noturna', 'mari_coop', 5, 5, 4, 4);
-await rate('bia_fazenda', 'thai_noturna', 4, 3, 4, 5, 'Grita mais que o fantasma kkk');
+await rate('bia_play', 'thai_noturna', 4, 3, 4, 5, 'Grita mais que o fantasma kkk');
 await rate('mari_coop', 'guiferraz', 4, 3, 5, 3, 'Joga muito, só fala pouco.');
 await rate('mari_coop', 'duducasual', 5, 3, 2, 4, 'Gente boa demais.');
 await rate('thai_noturna', 'lunavex', 5, 5, 4, 5);

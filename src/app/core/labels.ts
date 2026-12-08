@@ -18,8 +18,8 @@ export const CATEGORIES: { value: ProfileCategory; type: AccountType; label: str
 ];
 
 export const PLAY_STYLES: { value: PlayStyle; label: string }[] = [
-  { value: 'CASUAL', label: 'Sem pressa' },
-  { value: 'COMPETITIVE', label: 'Gosto de desafio' },
+  { value: 'CASUAL', label: 'Casual' },
+  { value: 'COMPETITIVE', label: 'Competitivo' },
   { value: 'BOTH', label: 'Depende do dia' },
 ];
 

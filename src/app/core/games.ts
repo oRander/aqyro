@@ -1,10 +1,26 @@
 import { Game } from './models';
 
 /**
- * Jogos que já vêm no catálogo. Qualquer pessoa pode adicionar outro (coleção "games" no Firestore);
+ * Jogos que já vêm no catálogo: dos mais populares aos coop e indies. Qualquer pessoa pode adicionar outro (coleção "games" no Firestore);
  * o app junta os dois na memória ao abrir, então o resto do código consulta tudo de forma síncrona.
  */
 export const CURATED: Game[] = [
+  { slug: 'apex', name: 'Apex Legends', shortName: 'APEX', genre: 'Battle royale', color: '#e84545' },
+  { slug: 'cs2', name: 'Counter-Strike 2', shortName: 'CS2', genre: 'FPS tático', color: '#f0a830' },
+  { slug: 'dota2', name: 'Dota 2', shortName: 'DOTA', genre: 'MOBA', color: '#e2412e' },
+  { slug: 'ea-fc', name: 'EA Sports FC', shortName: 'FC', genre: 'Futebol', color: '#1ed760' },
+  { slug: 'fortnite', name: 'Fortnite', shortName: 'FN', genre: 'Battle royale', color: '#a66cff' },
+  { slug: 'free-fire', name: 'Free Fire', shortName: 'FF', genre: 'Battle royale', color: '#ff8a1f' },
+  { slug: 'gta-v', name: 'GTA V / Online', shortName: 'GTA', genre: 'Mundo aberto', color: '#f2c14e' },
+  { slug: 'lol', name: 'League of Legends', shortName: 'LoL', genre: 'MOBA', color: '#c8aa6e' },
+  { slug: 'overwatch-2', name: 'Overwatch 2', shortName: 'OW2', genre: 'Hero shooter', color: '#fa9c1e' },
+  { slug: 'pubg', name: 'PUBG', shortName: 'PUBG', genre: 'Battle royale', color: '#f2b705' },
+  { slug: 'r6', name: 'Rainbow Six Siege', shortName: 'R6', genre: 'FPS tático', color: '#4a90e2' },
+  { slug: 'roblox', name: 'Roblox', shortName: 'RBX', genre: 'Plataforma', color: '#e0e0e0' },
+  { slug: 'rocket-league', name: 'Rocket League', shortName: 'RL', genre: 'Esporte', color: '#2b8cff' },
+  { slug: 'valorant', name: 'Valorant', shortName: 'VAL', genre: 'FPS tático', color: '#ff4655' },
+  { slug: 'fall-guys', name: 'Fall Guys', shortName: 'FG', genre: 'Party', color: '#ff7ac8' },
+  { slug: 'among-us', name: 'Among Us', shortName: 'AU', genre: 'Party', color: '#c51111' },
   { slug: 'ranch-simulator', name: 'Ranch Simulator', shortName: 'RANCH', genre: 'Simulação', color: '#c98b4a' },
   { slug: 'stardew-valley', name: 'Stardew Valley', shortName: 'SDV', genre: 'Fazenda', color: '#7fbf5a' },
   { slug: 'valheim', name: 'Valheim', shortName: 'VALH', genre: 'Sobrevivência', color: '#6b8f9e' },
@@ -30,7 +46,7 @@ export const CURATED: Game[] = [
 
 /** Gêneros sugeridos ao adicionar um jogo. */
 export const GENRES = [
-  'Simulação', 'Sobrevivência', 'Coop', 'Terror coop', 'Sandbox', 'Fazenda', 'Automação', 'Aventura',
+  'Battle royale', 'FPS', 'MOBA', 'Simulação', 'Sobrevivência', 'Coop', 'Terror coop', 'Sandbox', 'Fazenda', 'Automação', 'Aventura',
   'Party coop', 'Exploração', 'RPG', 'Estratégia', 'Corrida', 'Esporte', 'Luta', 'Tiro', 'Outro',
 ];
 

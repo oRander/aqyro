@@ -102,7 +102,7 @@ export class Composer {
   placeholderText = computed(() => {
     if (this.placeholder()) return this.placeholder()!;
     if (this.parentId()) return 'Escreva sua resposta';
-    return this.lfg() ? 'Conte o que você quer jogar: plataforma, horário, se tem mic...' : 'Jogando o quê hoje?';
+    return this.lfg() ? 'Conte o que você quer jogar: plataforma, horário, se tem mic...' : 'O que tá rolando?';
   });
 
   focus() {

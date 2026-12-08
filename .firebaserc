@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-aqyro"
+    "default": "aqyro-2c8fb",
+    "demo": "demo-aqyro"
   }
 }

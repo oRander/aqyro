@@ -9,7 +9,7 @@ import { Logo } from '../shell/logo';
 
 /** Perfis criados por scripts/seed.mjs no emulador (e-mail = handle@exemplo.local). */
 const DEMO_USERS: UserMini[] = [
-  { uid: '', handle: 'bia_fazenda', name: 'Bia', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
+  { uid: '', handle: 'bia_play', name: 'Bia', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
   { uid: '', handle: 'duducasual', name: 'Dudu', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
   { uid: '', handle: 'mari_coop', name: 'Mari', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
   { uid: '', handle: 'guiferraz', name: 'Gui Ferraz', avatarUrl: null, accountType: 'PLAYER', category: null, verified: false },
@@ -30,11 +30,11 @@ const DEMO_USERS: UserMini[] = [
       <header class="top"><app-logo [size]="34" /></header>
 
       <section class="hero">
-        <p class="kicker mono">// pra quem joga o que ninguém joga</p>
-        <h1>Comprou <span class="hl">Ranch Simulator</span><br />e ninguém pra jogar?</h1>
+        <p class="kicker mono">// a rede social de quem joga</p>
+        <h1>Sempre tem<br />alguém pra <span class="hl">jogar</span><br />com você.</h1>
         <p class="lead">
-          Seus amigos só jogam os mesmos três jogos de sempre. Aqui você acha gente
-          pro coop de fazenda, pro terror de madrugada ou pro simulador de caminhão, sem pressão nenhuma.
+          Do jogo que todo mundo joga àquele que só você comprou: chama a galera, entra em comunidades
+          e descobre quem é gente boa de jogar junto.
         </p>
         <div class="board" aria-hidden="true">
           @for (r of sample; track r.game) {
@@ -118,10 +118,10 @@ export class LoginPage {
   demoUsers = DEMO_USERS;
   /** Só ilustração na tela de entrada. */
   sample = [
-    { game: 'Ranch Simulator', mode: 'PC · hoje à noite', slots: '+1', color: '#c98b4a' },
-    { game: 'Deep Rock Galactic', mode: 'Iniciantes bem-vindos', slots: '+3', color: '#e8a33d' },
-    { game: 'Raft', mode: 'Começar do zero', slots: '+2', color: '#3fa7c9' },
-    { game: 'Euro Truck Simulator 2', mode: 'Comboio no domingo', slots: '+5', color: '#4f86c6' },
+    { game: 'Coop', mode: 'PC · hoje à noite', slots: '+1', color: '#c98b4a' },
+    { game: 'Ranqueada', mode: 'Console · agora', slots: '+2', color: '#ff4655' },
+    { game: 'Sobrevivência', mode: 'Save novo do zero', slots: '+3', color: '#3fa7c9' },
+    { game: 'Só resenha', mode: 'Iniciantes bem-vindos', slots: '+4', color: '#7fbf5a' },
   ];
   busy = signal(false);
   error = signal<string | null>(null);
